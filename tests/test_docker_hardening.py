@@ -1,4 +1,8 @@
+import json
+import re
 from pathlib import Path
+
+import pytest
 
 
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -113,10 +117,31 @@ def test_backend_includes_pymupdf_for_issue68_prerender():
 
 def test_frontend_lockfile_pins_patched_runtime_deps():
     lockfile = _read("frontend/package-lock.json")
-    assert '"node_modules/axios"' in lockfile
-    assert '"version": "1.19.0"' in lockfile or '"version": "1.19.' in lockfile
+    axios_version = json.loads(lockfile)["packages"]["node_modules/axios"]["version"]
+    assert _axios_version_is_patched(axios_version)
     assert '"node_modules/vitest"' in lockfile
     assert '"version": "4.1.' in lockfile
+
+
+def _axios_version_is_patched(version: str) -> bool:
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        return False
+    return tuple(map(int, version.split("."))) >= (1, 19, 0)
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        ("1.18.9", False),
+        ("1.19.0", True),
+        ("1.19.1", True),
+        ("1.20.0", True),
+        ("2.0.0", True),
+        ("1.19.0-rc.1", False),
+    ],
+)
+def test_axios_patched_version_minimum(version, expected):
+    assert _axios_version_is_patched(version) is expected
 
 
 def test_backend_dockerfile_enforces_cve_fix_versions():
