@@ -23,7 +23,8 @@ services:
       - FLASK_ENV=production
       - FLASK_DEBUG=false
       - DEBUG=False
-      - SECRET_KEY=${SECRET_KEY:-please-change-this-secret-key}
+      # Leave unset to have the backend generate and persist a random key in /app/data.
+      - SECRET_KEY=${SECRET_KEY:-}
       - DUCKLING_ENGINE_KIND=${DUCKLING_ENGINE_KIND:-rq}
       - DUCKLING_RQ_REDIS_URL=${DUCKLING_RQ_REDIS_URL:-redis://redis:6379/0}
       - DUCKLING_LOG_LEVEL=${DUCKLING_LOG_LEVEL:-INFO}

@@ -23,6 +23,9 @@
 """Configuration settings for the Duckling backend."""
 
 import os
+import secrets
+import sys
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 from server_config import get_server_config
@@ -68,12 +71,80 @@ DATA_FOLDER.mkdir(parents=True, exist_ok=True)
 DATABASE_PATH = DATA_FOLDER / "history.db"
 DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
 
+# Placeholder values that have shipped in this repo's compose files and docs.
+# They are public, so a key equal to one of them offers no protection.
+INSECURE_SECRET_KEYS = frozenset({
+    "dev-secret-key-change-in-production",
+    "please-change-this-secret-key",
+    "your-secret-key",
+    "change-me",
+    "changeme",
+})
+
+SECRET_KEY_FILE = DATA_FOLDER / ".secret_key"
+
+
+def _load_or_create_secret_key(path: Path) -> str:
+    """
+    Return the persisted random session key, creating it on first start.
+
+    The key is written to a temp file and hard-linked into place, which is
+    atomic and fails if the file already exists, so several workers starting
+    at once all end up with the same key.
+    """
+    try:
+        existing = path.read_text(encoding="utf-8").strip()
+        if existing:
+            return existing
+    except OSError:
+        pass
+
+    candidate = secrets.token_hex(32)
+    try:
+        fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=".secret_key.")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(candidate)
+            os.chmod(tmp_name, 0o600)
+            try:
+                os.link(tmp_name, path)
+            except FileExistsError:
+                pass  # another worker won the race; use its key
+        finally:
+            os.unlink(tmp_name)
+        persisted = path.read_text(encoding="utf-8").strip()
+        if persisted:
+            return persisted
+    except OSError as exc:
+        print(
+            f"[config] WARNING: could not persist session key to {path} ({exc}); "
+            "using a per-process key. Set SECRET_KEY to keep sessions stable.",
+            file=sys.stderr,
+        )
+    return candidate
+
+
+def resolve_secret_key() -> str:
+    """Use SECRET_KEY from the environment unless it is missing or a known placeholder."""
+    configured = (os.getenv("SECRET_KEY") or "").strip()
+    if configured and configured not in INSECURE_SECRET_KEYS:
+        return configured
+    if configured:
+        print(
+            "[config] WARNING: SECRET_KEY is a known placeholder value; "
+            "ignoring it and using a generated key instead.",
+            file=sys.stderr,
+        )
+    return _load_or_create_secret_key(SECRET_KEY_FILE)
+
+
 # Flask configuration
 class Config:
     """Flask application configuration."""
 
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-change-in-production")
-    DEBUG = os.getenv("DEBUG", "True").lower() == "true"
+    SECRET_KEY = resolve_secret_key()
+    # Off unless explicitly enabled: debug mode exposes the Werkzeug debugger.
+    DEBUG = os.getenv("DEBUG", "false").lower() == "true"
 
     # File upload settings
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH", 100 * 1024 * 1024))  # 100MB default
@@ -93,7 +164,8 @@ class Config:
     # Database
     SQLALCHEMY_DATABASE_URI = DATABASE_URL
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    API_KEY = os.getenv("DUCKLING_API_KEY", "")
+    # Env var wins; falls back to api_key from DUCKLING_CONFIG_FILE.
+    API_KEY = get_server_config(BACKEND_DIR.parent).get("api_key", "") or ""
     CONFIG_FILE = os.getenv("DUCKLING_CONFIG_FILE", "")
     ENGINE_KIND = os.getenv("DUCKLING_ENGINE_KIND", "local")
     RQ_REDIS_URL = os.getenv("DUCKLING_RQ_REDIS_URL", "redis://redis:6379/0")
@@ -105,13 +177,11 @@ class Config:
 
 class DevelopmentConfig(Config):
     """Development configuration."""
-    DEBUG = True
 
 
 class ProductionConfig(Config):
     """Production configuration."""
     DEBUG = False
-    SECRET_KEY = os.getenv("SECRET_KEY")  # Must be set in production
 
 
 class TestingConfig(Config):
