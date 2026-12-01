@@ -5,13 +5,9 @@ Alle bemerkenswerten Änderungen an diesem Projekt werden in dieser Datei dokume
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 und dieses Projekt folgt der [Semantischen Versionierung](https://semver.org/spec/v2.0.0.html).
 
-**Neueste Version:** [0.1.0](https://github.com/duckling-ui/duckling/releases/tag/v0.1.0) (2026-08-21)
+**Neueste Version:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
 
 ## [Unveröffentlicht]
-
-### Dokumentation
-
-- Paritäts-Dokumentation (Pipeline/VLM/ASR, Chunking, Formate, API-Schlüssel, Server-Konfiguration, Redis/Worker) in Benutzerhandbuch, API, Bereitstellung und Docker; [Server-Konfiguration](deployment/server-config.md) ergänzt.
 
 ### Geplant
 
@@ -23,6 +19,23 @@ und dieses Projekt folgt der [Semantischen Versionierung](https://semver.org/spe
 - Dunkel-/Hell-Theme-Umschalter
 - Tastaturkürzel
 - Barrierefreiheitsverbesserungen (WCAG 2.1)
+
+## [0.1.1] - 2026-12-01
+
+Patch-Release für PDF-Seitenbild-Integrität ([Issue #68](https://github.com/duckling-ui/duckling/issues/68)).
+
+### Hinzugefügt
+
+- Issue #68: MuPDF-Seitenrenderer (`pdf.page_renderer`), Font-Preflight, kyrillische Abdeckungswarnungen, `effective_renderer`-Metadaten.
+- Playwright-Screenshot-Automation und `ACCESSIBILITY.md`.
+
+### Behoben
+
+- Issue #68: `pdf_backend` wird auf `PdfFormatOption` angewendet; `dlparse_v2` als veralteter Alias; `force_backend_text` aktiv.
+
+### Dokumentation
+
+- Konfiguration/API/Deployment um PDF-Renderer-Hinweise ergänzt; [Issue-68-Closeout](../deployment/issue-68-closeout.md).
 
 ## [0.1.0] - 2026-08-21
 

@@ -53,7 +53,7 @@ jobs:
 
       - name: Deploy docs with mike
         run: |
-          VERSION=$(python scripts/get_version.py 2>/dev/null || echo "0.1.0")
+          VERSION=$(python scripts/get_version.py 2>/dev/null || echo "0.1.1")
           mike deploy --push --update-aliases --alias-type redirect "$VERSION" latest
           mike set-default --push latest
 

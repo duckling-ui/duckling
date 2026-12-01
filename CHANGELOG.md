@@ -5,26 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-**Latest release:** [0.1.0](https://github.com/duckling-ui/duckling/releases/tag/v0.1.0) (2026-08-21)
+**Latest release:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
 
 ## [Unreleased]
-
-### Added
-
-- Playwright-based documentation screenshot automation (`scripts/screenshots/`, `./scripts/capture-screenshots.sh`, `.github/workflows/screenshots.yml`) for localized UI captures in **en**, **de**, **fr**, and **es**; live backend mode uploads `fixtures/sample-document.pdf` (ReportLab-generated PDF with embedded images and a structured table) for conversion/export screenshots (mock-only mode via `SCREENSHOTS_LIVE_BACKEND=0`).
-- **Issue [#68](https://github.com/duckling-ui/duckling/issues/68):** PDF page renderer selection (`pdf.page_renderer`: `auto` / `docling_default` / `pymupdf`), MuPDF prerender path via PyMuPDF, font preflight for non-embedded custom-encoded fonts, Cyrillic native-vs-export mismatch warnings, and `effective_renderer` / `effective_pdf_backend` on conversion status/result. Docker image installs Liberation/DejaVu fonts for MuPDF substitution.
-
-### Fixed
-
-- Documentation screenshot capture: HTML preview shots now screenshot the iframe directly; raw markdown/HTML waits for `<pre>` content after resetting preview mode; history panels clear search and reset backend history to a single `sample-document.pdf` entry per locale; images hover targets the gallery card wrapper to avoid overlay pointer interception.
-- **Issue [#68](https://github.com/duckling-ui/duckling/issues/68):** `pdf_backend` is now applied on `PdfFormatOption.backend` (it was previously passed into `PdfPipelineOptions` and silently dropped). Deprecated `dlparse_v2` UI option removed/aliased to `docling_parse` with a warning. `pipeline.force_backend_text` is wired through to Docling.
-
-### Documentation
-
-- Expanded user guide, API reference, deployment, and Docker docs for docling-serve parity (pipeline/VLM/ASR, advanced chunking, expanded formats, API key, server config, orchestration topology). Added `docs/deployment/server-config.md` with **de/fr/es** localized mirrors.
-- Fixed localized screenshots gallery and homepage image paths to use absolute `/assets/screenshots/...` URLs so **de/fr/es** settings-panel captures (tables, images, performance, chunking, output) load correctly instead of falling back to SVG placeholders.
-- Audited all **en/de/fr/es** documentation for screenshot references: normalized paths via `scripts/normalize_doc_screenshot_paths.py`, expanded Playwright capture coverage (history search, hover/upload states, export previews, images/tables/chunks tabs), and added `tests/test_doc_screenshots.py` guardrails against missing assets, SVG placeholders, blank preview PNGs, inconsistent history panels, and wrong locale paths.
-- Fixed MkDocs link warning in `SCREENSHOT_GUIDE.md` by linking the screenshot CI workflow via GitHub Actions URL instead of a relative path outside the docs tree.
 
 ### Planned
 
@@ -36,6 +19,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dark/light theme toggle
 - Keyboard shortcuts
 - Accessibility improvements (WCAG 2.1)
+
+## [0.1.1] - 2026-12-01
+
+Patch release focused on PDF page-image integrity for OCR/VLM ([issue #68](https://github.com/duckling-ui/duckling/issues/68)).
+
+### Added
+
+- **Issue [#68](https://github.com/duckling-ui/duckling/issues/68):** PDF page renderer selection (`pdf.page_renderer`: `auto` / `docling_default` / `pymupdf`), MuPDF prerender via PyMuPDF, font preflight for non-embedded custom-encoded fonts, Cyrillic native-vs-export mismatch warnings, and `effective_renderer` / `effective_pdf_backend` on conversion status/result. Docker image installs Liberation/DejaVu fonts for MuPDF substitution.
+- Playwright-based documentation screenshot automation (`scripts/screenshots/`, `./scripts/capture-screenshots.sh`, `.github/workflows/screenshots.yml`) for localized UI captures in **en**, **de**, **fr**, and **es**.
+- Project accessibility commitments in `ACCESSIBILITY.md`.
+
+### Fixed
+
+- **Issue [#68](https://github.com/duckling-ui/duckling/issues/68):** `pdf_backend` is applied on `PdfFormatOption.backend` (previously silently dropped). Deprecated `dlparse_v2` aliased to `docling_parse`. `pipeline.force_backend_text` wired through to Docling.
+- Documentation screenshot capture reliability (iframe HTML preview, history panel locale assets, hover targets).
+
+### Documentation
+
+- Expanded user guide, API reference, deployment, and Docker docs (pipeline/VLM/ASR, chunking, formats, API key, server config, PDF renderer notes). Added `docs/deployment/server-config.md` and `docs/deployment/issue-68-closeout.md` with localized mirrors where applicable.
+- Fixed localized screenshots gallery paths to absolute `/assets/screenshots/...` URLs; screenshot CI and `tests/test_doc_screenshots.py` guardrails.
 
 ## [0.1.0] - 2026-08-21
 
@@ -666,7 +669,8 @@ First minor release after the 0.0.x line: docling-serve parity for conversion, c
 - Maximum file size limits (100MB default)
 - Secure filename handling
 
-[Unreleased]: https://github.com/duckling-ui/duckling/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/duckling-ui/duckling/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/duckling-ui/duckling/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/duckling-ui/duckling/compare/v0.0.14...v0.1.0
 [0.0.14]: https://github.com/duckling-ui/duckling/compare/v0.0.13...v0.0.14
 [0.0.13]: https://github.com/duckling-ui/duckling/compare/v0.0.12...v0.0.13

@@ -13,7 +13,7 @@
 
 A modern, user-friendly browser-based graphical interface for [Docling](https://github.com/docling-project/docling) - the powerful document conversion library by IBM.
 
-**Current release:** [0.1.0](https://github.com/duckling-ui/duckling/releases/tag/v0.1.0) — docling-serve parity for conversion, chunking, and pipeline settings; expanded formats; optional API key auth; Redis/worker compose topology; and Dependabot/npm audit remediation. See [CHANGELOG.md](CHANGELOG.md).
+**Current release:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) — PDF page-image integrity for OCR/VLM ([issue #68](https://github.com/duckling-ui/duckling/issues/68)): MuPDF prerender, font preflight, Cyrillic coverage warnings, and effective renderer metadata. See [CHANGELOG.md](CHANGELOG.md).
 
 ![Duckling Screenshot](docs/assets/screenshots/ui/main-english.png)
 

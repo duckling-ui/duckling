@@ -5,13 +5,9 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 et ce projet adhère au [Versionnage Sémantique](https://semver.org/spec/v2.0.0.html).
 
-**Dernière version :** [0.1.0](https://github.com/duckling-ui/duckling/releases/tag/v0.1.0) (2026-08-21)
+**Dernière version :** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
 
 ## [Non publié]
-
-### Documentation
-
-- Documentation de parité docling-serve (pipeline/VLM/ASR, chunking, formats, clé API, configuration serveur, Redis/worker) dans le guide utilisateur, l'API, le déploiement et Docker ; page [Configuration serveur](deployment/server-config.md).
 
 ### Prévu
 
@@ -23,6 +19,23 @@ et ce projet adhère au [Versionnage Sémantique](https://semver.org/spec/v2.0.0
 - Bascule thème sombre/clair
 - Raccourcis clavier
 - Améliorations d'accessibilité (WCAG 2.1)
+
+## [0.1.1] - 2026-12-01
+
+Correctif pour l'intégrité des images de page PDF ([issue #68](https://github.com/duckling-ui/duckling/issues/68)).
+
+### Ajouté
+
+- Issue #68 : rendu MuPDF (`pdf.page_renderer`), préflight des polices, alertes de couverture cyrillique, métadonnées `effective_renderer`.
+- Automatisation des captures Playwright et `ACCESSIBILITY.md`.
+
+### Corrigé
+
+- Issue #68 : `pdf_backend` appliqué à `PdfFormatOption` ; `dlparse_v2` alias déprécié ; `force_backend_text` honoré.
+
+### Documentation
+
+- Notes de rendu PDF dans la configuration/API/déploiement ; [clôture issue 68](../deployment/issue-68-closeout.md).
 
 ## [0.1.0] - 2026-08-21
 
