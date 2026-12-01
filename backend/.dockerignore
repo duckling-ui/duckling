@@ -59,6 +59,7 @@ logs/
 
 # Environment files (secrets)
 .env
+.secret_key
 .env.local
 .env.*.local
 

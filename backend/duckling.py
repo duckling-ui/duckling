@@ -29,6 +29,8 @@ import logging
 import shutil
 import re
 import html as html_lib
+import hmac
+from urllib.parse import urlparse
 from pathlib import Path
 from flask import Flask, jsonify, send_from_directory, abort, request
 from flask_cors import CORS
@@ -200,6 +202,36 @@ def create_app(config_class=None):
     })
 
     @app.before_request
+    def block_cross_site_writes():
+        """
+        Reject state-changing API requests sent by other websites.
+
+        Browsers attach an Origin header to cross-site POST/PUT/DELETE requests.
+        Without this check any page the user visits could drive a local,
+        unauthenticated Duckling instance (uploads, deletes, package installs).
+        Non-browser clients (curl, scripts) send no Origin and are unaffected.
+        """
+        if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+            return None
+        if not (request.path or "").startswith("/api/"):
+            return None
+        origin = request.headers.get("Origin")
+        if not origin:
+            return None
+        allowed = app.config.get("CORS_ORIGINS") or []
+        if isinstance(allowed, str):
+            allowed = [allowed]
+        if "*" in allowed or origin in allowed:
+            return None
+        # Same-site: the page was served from the host the request is sent to
+        # (e.g. the bundled nginx frontend proxying /api).
+        origin_host = (urlparse(origin).hostname or "").lower()
+        request_host = (request.host or "").rsplit(":", 1)[0].strip("[]").lower()
+        if origin_host and origin_host == request_host:
+            return None
+        return jsonify({"error": "Forbidden", "message": "Cross-origin request not allowed"}), 403
+
+    @app.before_request
     def require_api_key():
         api_key = app.config.get("API_KEY", "")
         if not api_key:
@@ -209,7 +241,7 @@ def create_app(config_class=None):
             return None
         if path.startswith("/api/"):
             provided = request.headers.get("X-Api-Key", "")
-            if provided != api_key:
+            if not hmac.compare_digest(provided.encode("utf-8"), str(api_key).encode("utf-8")):
                 return jsonify({"error": "Unauthorized", "message": "Invalid API key"}), 401
         return None
 
@@ -770,4 +802,8 @@ if __name__ == "__main__":
     debug_mode = Config.DEBUG or os.getenv("FLASK_DEBUG", "false").lower() == "true"
     host = os.getenv("FLASK_HOST", "127.0.0.1")  # Default to localhost, not 0.0.0.0
     port = int(os.getenv("FLASK_PORT", "5001"))
+    if debug_mode and host not in ("127.0.0.1", "localhost", "::1"):
+        # The Werkzeug debugger allows code execution; never expose it on the network.
+        logger.warning("Debug mode disabled: refusing to serve the debugger on %s", host)
+        debug_mode = False
     app.run(host=host, port=port, debug=debug_mode)

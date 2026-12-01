@@ -24,7 +24,6 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { marked } from "marked";
 import { useTranslation } from "react-i18next";
 import { ScrollableRegion } from "./ScrollableRegion";
 import {
@@ -37,12 +36,7 @@ import {
   getExportContent,
 } from "../services/api";
 import type { ExtractedImage, ExtractedTable, DocumentChunk } from "../types";
-
-// Configure marked for GFM (GitHub Flavored Markdown) with tables
-marked.setOptions({
-  gfm: true,
-  breaks: true,
-});
+import { renderMarkdown } from "../utils/renderMarkdown";
 
 interface ExportOptionsProps {
   jobId: string;
@@ -317,15 +311,6 @@ export default function ExportOptions({
     return formatContent[selectedFormat] || preview || "";
   }, [formatContent, selectedFormat, preview]);
 
-  // Render markdown to HTML using marked library
-  const renderMarkdown = (md: string): string => {
-    try {
-      return marked.parse(md) as string;
-    } catch (error) {
-      console.error("Error parsing markdown:", error);
-      return `<pre>${md}</pre>`;
-    }
-  };
 
   const handleDownloadImage = async (imageId: number, filename: string) => {
     try {
@@ -965,7 +950,7 @@ export default function ExportOptions({
                       <iframe
                         srcDoc={currentPreviewContent}
                         className="w-full min-h-[400px] rounded-lg border border-dark-700 bg-white"
-                        sandbox="allow-same-origin"
+                        sandbox=""
                         title={t("export.htmlPreviewIframeTitle")}
                       />
                     ) : /* Rendered Markdown view */

@@ -20,6 +20,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keyboard shortcuts
 - Accessibility improvements (WCAG 2.1)
 
+### Security
+
+- SSRF protection for URL conversion rewritten: redirects are validated hop by hop, connections are pinned to the validated address, and IPv4-mapped IPv6, CGNAT, NAT64 and other non-public ranges are blocked.
+- Docker Compose now binds the backend and frontend to `127.0.0.1` by default; set `DUCKLING_BIND_ADDRESS=0.0.0.0` to expose them. Redis is no longer published on the host.
+- State-changing API requests from other origins are rejected with 403.
+- `api_key` set in `DUCKLING_CONFIG_FILE` is now enforced (previously only `DUCKLING_API_KEY` was), and the key is compared in constant time.
+- Rendered Markdown preview is sanitised with DOMPurify; the HTML preview iframe is fully sandboxed.
+- `DEBUG` now defaults to off. Set `DEBUG=true` for local development; the debugger is never served on a non-loopback host.
+- Placeholder `SECRET_KEY` values are no longer accepted. Without a real key the backend generates one and stores it in `.secret_key` in the data folder.
+- Deleting a conversion no longer deletes deduplicated content shared with other conversions.
+- `POST /api/history/cleanup` rejects `days` / `max_age_hours` below 1.
+- Batch endpoints accept at most 50 items per request (`DUCKLING_MAX_BATCH_ITEMS`).
+
 ## [0.1.1] - 2026-12-01
 
 Patch release focused on PDF page-image integrity for OCR/VLM ([issue #68](https://github.com/duckling-ui/duckling/issues/68)).

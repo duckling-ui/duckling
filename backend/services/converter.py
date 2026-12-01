@@ -1585,7 +1585,10 @@ class ConverterService:
         if job:
             # Clean up output files (output_base is validated)
             output_base = get_validated_output_dir(job_id, Path(OUTPUT_FOLDER))
-            if output_base.exists():
+            if output_base.is_symlink():
+                # Deduplicated job: drop the link, keep the shared content.
+                output_base.unlink(missing_ok=True)
+            elif output_base.exists():
                 import shutil
                 shutil.rmtree(output_base, ignore_errors=True)
 

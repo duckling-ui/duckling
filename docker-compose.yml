@@ -8,8 +8,8 @@ services:
   redis:
     image: redis:7-alpine
     container_name: duckling-redis
-    ports:
-      - "6379:6379"
+    # No host port: Redis has no authentication and is only reached over the
+    # internal duckling-network.
     restart: unless-stopped
     networks:
       - duckling-network
@@ -22,7 +22,9 @@ services:
     image: duckling-backend:latest
     container_name: duckling-backend
     ports:
-      - "5001:5001"
+      # Loopback only by default. The API is unauthenticated unless
+      # DUCKLING_API_KEY is set; set DUCKLING_BIND_ADDRESS=0.0.0.0 to expose it.
+      - "${DUCKLING_BIND_ADDRESS:-127.0.0.1}:5001:5001"
     volumes:
       - ./uploads:/app/uploads
       - ./outputs:/app/outputs
@@ -34,7 +36,8 @@ services:
       - FLASK_ENV=development
       - FLASK_DEBUG=true
       - DEBUG=True
-      - SECRET_KEY=dev-secret-key-change-in-production
+      # Leave unset to have the backend generate and persist a random key in /app/data.
+      - SECRET_KEY=${SECRET_KEY:-}
       - FLASK_HOST=0.0.0.0
       - FLASK_PORT=5001
       - DUCKLING_ENGINE_KIND=${DUCKLING_ENGINE_KIND:-local}
@@ -71,7 +74,7 @@ services:
     image: duckling-frontend:latest
     container_name: duckling-frontend
     ports:
-      - "3000:3000"
+      - "${DUCKLING_BIND_ADDRESS:-127.0.0.1}:3000:3000"
     depends_on:
       backend:
         condition: service_healthy

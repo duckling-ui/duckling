@@ -17,7 +17,9 @@ services:
     tmpfs:
       - /tmp
     ports:
-      - "5001:5001"
+      # Loopback only by default. The API is unauthenticated unless
+      # DUCKLING_API_KEY is set; set DUCKLING_BIND_ADDRESS=0.0.0.0 to expose it.
+      - "${DUCKLING_BIND_ADDRESS:-127.0.0.1}:5001:5001"
     volumes:
       - duckling-uploads:/app/uploads
       - duckling-outputs:/app/outputs
@@ -26,9 +28,11 @@ services:
       - FLASK_ENV=production
       - FLASK_DEBUG=false
       - DEBUG=False
-      - SECRET_KEY=${SECRET_KEY:-please-change-this-secret-key}
+      # Leave unset to have the backend generate and persist a random key in /app/data.
+      - SECRET_KEY=${SECRET_KEY:-}
       - FLASK_HOST=0.0.0.0
       - FLASK_PORT=5001
+      - DUCKLING_API_KEY=${DUCKLING_API_KEY:-}
     healthcheck:
       test:
         [
@@ -58,7 +62,7 @@ services:
       - /var/cache/nginx
       - /var/run
     ports:
-      - "3000:3000"
+      - "${DUCKLING_BIND_ADDRESS:-127.0.0.1}:3000:3000"
     depends_on:
       backend:
         condition: service_healthy

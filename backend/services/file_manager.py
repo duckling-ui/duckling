@@ -188,19 +188,35 @@ class FileManager:
             pass
         return False
 
+    @staticmethod
+    def _remove_output_entry(path: Path) -> bool:
+        """
+        Remove a job's entry in the output folder.
+
+        Deduplicated jobs are symlinks into the shared content store. Only the
+        link is removed, never its target: other jobs may point at the same
+        content. cleanup_orphaned_content() reclaims content nothing references.
+        """
+        if path.is_symlink():
+            path.unlink()
+            return True
+        if path.is_dir():
+            shutil.rmtree(path)
+            return True
+        return False
+
     def delete_output_folder(self, job_id: str) -> bool:
         """
         Delete the output folder for a job.
-        If it's a symlink to content store, removes only the symlink (not the content).
+
+        If it's a symlink to the content store, removes only the symlink (not the content).
         """
         try:
             validate_job_id(job_id)
+            if job_id == CONTENT_STORE.name:
+                return False
             output_dir = get_validated_output_dir(job_id, Path(self.output_folder))
-            output_dir_resolved = output_dir.resolve()
-            if output_dir_resolved.exists():
-                # rmtree on a symlink removes the symlink, not the target
-                shutil.rmtree(output_dir_resolved)
-                return True
+            return self._remove_output_entry(output_dir)
         except NotFound:
             return False
         except Exception:
@@ -274,16 +290,20 @@ class FileManager:
                     except Exception:
                         pass
 
-        # Clean output directories
+        # Clean output directories. The shared content store is never removed
+        # wholesale; entries nothing links to any more are reclaimed afterwards.
         for dir_path in self.output_folder.iterdir():
-            if dir_path.is_dir():
-                mtime = datetime.fromtimestamp(dir_path.stat().st_mtime)
-                if mtime < cutoff:
-                    try:
-                        shutil.rmtree(dir_path)
+            if dir_path.name == CONTENT_STORE.name:
+                continue
+            if dir_path.is_symlink() or dir_path.is_dir():
+                try:
+                    # lstat: age of the job's own entry, not of shared content it links to
+                    mtime = datetime.fromtimestamp(dir_path.lstat().st_mtime)
+                    if mtime < cutoff and self._remove_output_entry(dir_path):
                         outputs_deleted += 1
-                    except Exception:
-                        pass
+                except Exception:
+                    pass
+        self.cleanup_orphaned_content()
 
         return uploads_deleted, outputs_deleted
 

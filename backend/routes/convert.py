@@ -41,7 +41,7 @@ from services.history import history_service
 from config import DEFAULT_CONVERSION_SETTINGS, OUTPUT_FOLDER, BACKEND_DIR
 from routes.settings import load_settings
 from models.conversion_options import merge_settings
-from utils.security import validate_job_id, get_validated_output_dir, validate_url_safe_for_request
+from utils.security import validate_job_id, get_validated_output_dir, safe_http_get
 
 logger = logging.getLogger(__name__)
 
@@ -91,14 +91,21 @@ ALLOWED_EXTENSIONS = {
 # Maximum URL download size (100MB)
 MAX_URL_DOWNLOAD_SIZE = 100 * 1024 * 1024
 
+# Maximum items accepted by one batch request. Each item starts a conversion
+# (and, for URLs, a synchronous download), so an unbounded list is a cheap DoS.
+MAX_BATCH_ITEMS = max(1, int(os.getenv("DUCKLING_MAX_BATCH_ITEMS", "50")))
+
+# Maximum remote images fetched while pre-processing one HTML page.
+MAX_HTML_IMAGES = 100
+
 
 def _safe_http_get(url: str, **kwargs) -> "requests.Response":
     """
-    SSRF-safe GET: validates URL then requests. All in one place so CodeQL
-    sees the sanitized flow. Raises BadRequest if URL is unsafe.
+    SSRF-safe GET: every hop (including redirects) is validated and the
+    connection is pinned to the validated address. Raises BadRequest if the
+    URL, or anything it redirects to, is unsafe.
     """
-    validated = validate_url_safe_for_request(url)
-    return requests.get(validated, **kwargs)
+    return safe_http_get(url, **kwargs)
 
 
 def download_from_url(url: str) -> tuple[str, str, int]:
@@ -301,6 +308,10 @@ def extract_and_download_images_from_html(html_content: bytes, base_url: str, jo
         if img_url.startswith('data:'):
             return full_tag
 
+        # Cap outbound fetches per page
+        if image_count >= MAX_HTML_IMAGES:
+            return full_tag
+
         # Download the image
         result = download_image(img_url, base_url)
         if result is None:
@@ -366,6 +377,9 @@ def extract_and_download_images_from_html(html_content: bytes, base_url: str, jo
         img_url = match.group(1)
 
         if img_url.startswith('data:'):
+            return full_match
+
+        if image_count >= MAX_HTML_IMAGES:
             return full_match
 
         result = download_image(img_url, base_url)
@@ -734,6 +748,8 @@ def convert_from_urls_batch():
     urls = data["urls"]
     if not isinstance(urls, list) or not urls:
         raise BadRequest("URLs must be a non-empty array")
+    if len(urls) > MAX_BATCH_ITEMS:
+        raise BadRequest(f"Too many URLs. Maximum per batch: {MAX_BATCH_ITEMS}")
 
     # Load saved user settings as the base
     settings = merge_settings(load_user_settings())
@@ -863,6 +879,8 @@ def upload_and_convert_batch():
     files = request.files.getlist("files")
     if not files or all(f.filename == "" for f in files):
         raise BadRequest("No files selected")
+    if len(files) > MAX_BATCH_ITEMS:
+        raise BadRequest(f"Too many files. Maximum per batch: {MAX_BATCH_ITEMS}")
 
     # Load saved user settings as the base (not defaults)
     settings = merge_settings(load_user_settings())

@@ -24,7 +24,7 @@
 
 import json
 from flask import Blueprint, request, jsonify
-from werkzeug.exceptions import NotFound
+from werkzeug.exceptions import BadRequest, NotFound
 
 from services.history import history_service
 from services.file_manager import file_manager
@@ -226,9 +226,15 @@ def cleanup_old_history():
     Returns:
         JSON with cleanup results
     """
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     days = data.get("days", 30)
     max_age_hours = data.get("max_age_hours", 24)
+
+    # Both thresholds must be real, positive numbers: a zero or negative age
+    # would delete every upload, output and history entry.
+    for name, value in (("days", days), ("max_age_hours", max_age_hours)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 1:
+            raise BadRequest(f"{name} must be a number greater than or equal to 1")
 
     # Clean up old files
     uploads_deleted, outputs_deleted = file_manager.cleanup_old_files(max_age_hours)

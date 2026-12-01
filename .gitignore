@@ -61,6 +61,8 @@ docs/overrides/main.html
 
 # Environment
 .env
+# Generated Flask session key (see backend/config.py)
+.secret_key
 .env.local
 .env.*.local
 *.env

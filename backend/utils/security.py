@@ -27,23 +27,51 @@ import re
 import socket
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.connection import HTTPConnection, HTTPSConnection
+from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
+from urllib3.util import connection as _urllib3_connection
 from werkzeug.utils import safe_join
 from werkzeug.exceptions import NotFound, BadRequest
 
-# SSRF: Blocked IP ranges (loopback, private, link-local, metadata)
-_SSRF_BLOCKED_NETWORKS = [
-    ipaddress.ip_network("127.0.0.0/8"),   # Loopback
-    ipaddress.ip_network("0.0.0.0/8"),    # Current network (also 0.0.0.0)
-    ipaddress.ip_network("10.0.0.0/8"),   # Private
-    ipaddress.ip_network("172.16.0.0/12"), # Private
-    ipaddress.ip_network("192.168.0.0/16"), # Private
-    ipaddress.ip_network("169.254.0.0/16"), # Link-local / cloud metadata
-    ipaddress.ip_network("::1/128"),       # IPv6 loopback
-    ipaddress.ip_network("fe80::/10"),     # IPv6 link-local
-    ipaddress.ip_network("fc00::/7"),      # IPv6 unique local
-]
+# SSRF: IPv6 prefixes that embed an IPv4 address (checked against the embedded address)
+_NAT64_NETWORK = ipaddress.ip_network("64:ff9b::/96")
+
+# Maximum redirects followed by safe_http_get (each hop is re-validated)
+MAX_SAFE_REDIRECTS = 5
+
+
+def _embedded_ipv4_addresses(ip: ipaddress.IPv6Address) -> list[ipaddress.IPv4Address]:
+    """Return IPv4 addresses embedded in an IPv6 address (mapped, NAT64, 6to4, Teredo)."""
+    embedded = []
+    if ip.ipv4_mapped is not None:
+        embedded.append(ip.ipv4_mapped)
+    if ip in _NAT64_NETWORK:
+        embedded.append(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF))
+    if ip.sixtofour is not None:
+        embedded.append(ip.sixtofour)
+    if ip.teredo is not None:
+        embedded.extend(ip.teredo)
+    return embedded
+
+
+def is_blocked_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """
+    Return True unless the address is a globally routable unicast address.
+
+    Blocks loopback, private, link-local (cloud metadata), CGNAT, unspecified,
+    reserved and multicast ranges, for IPv4 and IPv6, including IPv4 addresses
+    embedded in IPv6 (e.g. ::ffff:127.0.0.1).
+    """
+    if ip.version == 6:
+        embedded = _embedded_ipv4_addresses(ip)
+        if embedded:
+            return any(is_blocked_ip(v4) for v4 in embedded)
+    return (not ip.is_global) or ip.is_multicast
+
 
 # Hostnames that resolve to internal resources
 _SSRF_BLOCKED_HOSTNAMES = frozenset({"localhost", "localhost.localdomain"})
@@ -113,12 +141,105 @@ def validate_url_safe_for_request(url: str) -> str:
 
     # Resolve and check all IPs
     for ip in _parse_host_to_ips(host):
-        for network in _SSRF_BLOCKED_NETWORKS:
-            if ip in network:
-                raise BadRequest("URL not allowed")
+        if is_blocked_ip(ip):
+            raise BadRequest("URL not allowed")
 
     # Return reconstructed URL (breaks taint flow for CodeQL - new string from validated components)
     return parsed.geturl()
+
+
+def _connect_to_validated_ip(conn):
+    """
+    Resolve the connection's host, validate every resolved address, and connect
+    to a validated address directly.
+
+    Doing the check at connect time (instead of only before the request) closes
+    the DNS-rebinding window: the address that was validated is the address
+    that is connected to.
+    """
+    host = (conn._dns_host or "").strip("[]")
+    ips = _parse_host_to_ips(host)
+    if not ips or any(is_blocked_ip(ip) for ip in ips):
+        raise BadRequest("URL not allowed")
+
+    last_error: Exception | None = None
+    for ip in ips:
+        try:
+            return _urllib3_connection.create_connection(
+                (str(ip), conn.port),
+                conn.timeout,
+                source_address=conn.source_address,
+                socket_options=conn.socket_options,
+            )
+        except OSError as exc:
+            last_error = exc
+    raise requests.exceptions.ConnectionError(f"Failed to connect to host: {last_error}")
+
+
+class _PinnedHTTPConnection(HTTPConnection):
+    def _new_conn(self):
+        return _connect_to_validated_ip(self)
+
+
+class _PinnedHTTPSConnection(HTTPSConnection):
+    # TLS (SNI + certificate verification) still uses the original hostname.
+    def _new_conn(self):
+        return _connect_to_validated_ip(self)
+
+
+class _PinnedHTTPConnectionPool(HTTPConnectionPool):
+    ConnectionCls = _PinnedHTTPConnection
+
+
+class _PinnedHTTPSConnectionPool(HTTPSConnectionPool):
+    ConnectionCls = _PinnedHTTPSConnection
+
+
+class _PinnedAdapter(HTTPAdapter):
+    """requests adapter whose connections only reach validated public addresses."""
+
+    def init_poolmanager(self, *args, **kwargs):
+        super().init_poolmanager(*args, **kwargs)
+        self.poolmanager.pool_classes_by_scheme = {
+            "http": _PinnedHTTPConnectionPool,
+            "https": _PinnedHTTPSConnectionPool,
+        }
+
+
+def safe_http_get(url: str, **kwargs) -> requests.Response:
+    """
+    SSRF-safe GET for user-controlled URLs.
+
+    - Only http/https, and only globally routable destinations.
+    - Redirects are followed manually (max MAX_SAFE_REDIRECTS) and every hop is
+      validated, so a public URL cannot redirect to an internal one.
+    - The socket connects to the address that was validated (no DNS rebinding).
+    - Environment proxies are ignored: a proxy would make the request on our
+      behalf and bypass the destination check.
+
+    Raises:
+        BadRequest: If any hop targets a blocked destination
+    """
+    kwargs.pop("allow_redirects", None)
+
+    session = requests.Session()
+    session.trust_env = False
+    adapter = _PinnedAdapter()
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+
+    current_url = url
+    for _ in range(MAX_SAFE_REDIRECTS + 1):
+        validated = validate_url_safe_for_request(current_url)
+        response = session.get(validated, allow_redirects=False, **kwargs)
+        location = response.headers.get("location")
+        if response.is_redirect and location:
+            response.close()
+            current_url = urljoin(validated, location)
+            continue
+        return response
+
+    raise BadRequest("Too many redirects")
 
 
 def validate_job_id(job_id: str) -> str:
