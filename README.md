@@ -13,7 +13,7 @@
 
 A modern, user-friendly browser-based graphical interface for [Docling](https://github.com/docling-project/docling) - the powerful document conversion library by IBM.
 
-**Current release:** [0.1.0](https://github.com/duckling-ui/duckling/releases/tag/v0.1.0) — docling-serve parity for conversion, chunking, and pipeline settings; expanded formats; optional API key auth; Redis/worker compose topology; and Dependabot/npm audit remediation. See [CHANGELOG.md](CHANGELOG.md).
+**Current release:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) — PDF page-image integrity for OCR/VLM ([issue #68](https://github.com/duckling-ui/duckling/issues/68)): MuPDF prerender, font preflight, Cyrillic coverage warnings, and effective renderer metadata. See [CHANGELOG.md](CHANGELOG.md).
 
 ![Duckling Screenshot](docs/assets/screenshots/ui/main-english.png)
 
@@ -233,6 +233,16 @@ Settings can be configured through the UI or via the API. All settings are organ
 | `confidence_threshold` | Minimum confidence for results | `0.5` |
 
 **Supported Languages**: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Japanese, Chinese (Simplified/Traditional), Korean, Arabic, Hindi, Thai, Vietnamese, Turkish, Ukrainian, Czech, Greek, Hebrew, Indonesian, Malay, Swedish, Danish, Finnish, Norwegian
+
+#### PDF / page rendering (issue [#68](https://github.com/duckling-ui/duckling/issues/68))
+
+| Setting | Description | Default |
+|---------|-------------|---------|
+| `pdf.pdf_backend` | Docling PDF **parser** (`docling_parse`, `pypdfium2`, …). Stock backends share the PDFium page-image family. | `docling_parse` |
+| `pdf.page_renderer` | Page-image rasterizer for full-page OCR/VLM: `auto`, `docling_default`, `pymupdf` | `auto` |
+| `pipeline.force_backend_text` | Prefer native PDF text over OCR replacement | `false` |
+
+`auto` selects MuPDF prerender when non-embedded custom-encoded fonts are detected and full-page OCR or VLM will consume page images. Conversion `result.warnings` may flag Cyrillic coverage mismatches; status/result also expose `effective_renderer` and `effective_pdf_backend`.
 
 #### Table Settings
 

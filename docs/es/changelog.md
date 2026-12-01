@@ -5,13 +5,9 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto se adhiere al [Versionado Semántico](https://semver.org/spec/v2.0.0.html).
 
-**Última versión:** [0.1.0](https://github.com/duckling-ui/duckling/releases/tag/v0.1.0) (2026-08-21)
+**Última versión:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
 
 ## [Sin publicar]
-
-### Documentación
-
-- Docs paridad docling-serve y [Configuración del servidor](deployment/server-config.md).
 
 ### Planificado
 
@@ -23,6 +19,23 @@ y este proyecto se adhiere al [Versionado Semántico](https://semver.org/spec/v2
 - Alternancia tema oscuro/claro
 - Atajos de teclado
 - Mejoras de accesibilidad (WCAG 2.1)
+
+## [0.1.1] - 2026-12-01
+
+Parche de integridad de imágenes de página PDF ([issue #68](https://github.com/duckling-ui/duckling/issues/68)).
+
+### Añadido
+
+- Issue #68: renderizado MuPDF (`pdf.page_renderer`), preflight de fuentes, avisos de cobertura cirílica y metadatos `effective_renderer`.
+- Automatización de capturas Playwright y `ACCESSIBILITY.md`.
+
+### Corregido
+
+- Issue #68: `pdf_backend` aplicado en `PdfFormatOption`; `dlparse_v2` como alias obsoleto; `force_backend_text` respetado.
+
+### Documentación
+
+- Notas de renderizado PDF en configuración/API/despliegue; [cierre issue 68](../deployment/issue-68-closeout.md).
 
 ## [0.1.0] - 2026-08-21
 

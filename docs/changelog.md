@@ -5,13 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-**Latest release:** [0.1.0](https://github.com/duckling-ui/duckling/releases/tag/v0.1.0) (2026-08-21)
+**Latest release:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
 
 ## [Unreleased]
-
-### Documentation
-
-- Expanded user guide, API reference, deployment, and Docker docs for docling-serve parity: pipeline/VLM/ASR, advanced chunking, expanded formats, `page_range`/`to_formats`, API key auth, server config file, and Redis/worker topology. Added [Server Configuration](deployment/server-config.md). Localized **de/fr/es** mirrors updated for API, user guide, deployment, and Docker guides.
 
 ### Planned
 
@@ -23,6 +19,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dark/light theme toggle
 - Keyboard shortcuts
 - Accessibility improvements (WCAG 2.1)
+
+## [0.1.1] - 2026-12-01
+
+Patch release for PDF page-image integrity ([issue #68](https://github.com/duckling-ui/duckling/issues/68)).
+
+### Added
+
+- [Issue #68](https://github.com/duckling-ui/duckling/issues/68): MuPDF page prerender (`pdf.page_renderer`), PDF font preflight, Cyrillic coverage mismatch warnings, and effective renderer metadata on conversion results. See [Configuration](user-guide/configuration.md) and [PDF settings API](api/settings.md).
+- Playwright documentation screenshot automation and `ACCESSIBILITY.md`.
+
+### Fixed
+
+- [Issue #68](https://github.com/duckling-ui/duckling/issues/68): PDF backend selection is applied to Docling’s `PdfFormatOption`; `dlparse_v2` treated as a deprecated alias; `force_backend_text` honored.
+
+### Documentation
+
+- Expanded user guide, API reference, deployment, and Docker docs for docling-serve parity and PDF renderer notes. Added [Server Configuration](deployment/server-config.md) and [Issue 68 closeout](deployment/issue-68-closeout.md). Localized **de/fr/es** mirrors updated where applicable.
 
 ## [0.1.0] - 2026-08-21
 
@@ -402,7 +415,8 @@ First minor release after 0.0.x: docling-serve parity for conversion, chunking, 
 - Maximum file size limits
 - Secure filename handling
 
-[Unreleased]: https://github.com/duckling-ui/duckling/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/duckling-ui/duckling/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/duckling-ui/duckling/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/duckling-ui/duckling/compare/v0.0.14...v0.1.0
 [0.0.14]: https://github.com/duckling-ui/duckling/compare/v0.0.13...v0.0.14
 [0.0.13]: https://github.com/duckling-ui/duckling/compare/v0.0.12...v0.0.13
