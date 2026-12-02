@@ -58,7 +58,7 @@ Configure via environment variable or `api_key` in [Server Configuration](server
 | `FLASK_DEBUG` | `false` | Enable debug mode (never in production) |
 | `FLASK_HOST` | `127.0.0.1` | Host to bind to |
 | `FLASK_PORT` | `5001` | Port to listen on |
-| `SECRET_KEY` | `dev-secret-key...` | Flask secret key (MUST change in production) |
+| `SECRET_KEY` | *(generated)* | Flask secret key. If unset, a random key is generated and stored in `.secret_key` in the data folder; known placeholder values are rejected |
 | `MAX_CONTENT_LENGTH` | `104857600` | Max upload size in bytes (100MB) |
 
 !!! danger "Secret Key"
@@ -192,7 +192,32 @@ server {
 
 ## Rate Limiting
 
+### Built-in limits
+
+The backend limits requests per client IP address with Flask-Limiter. Limiting is on by default and a limited request gets `429 Too Many Requests` with a `Retry-After` header.
+
+| Variable | Default | Applies to |
+|----------|---------|------------|
+| `DUCKLING_RATELIMIT_ENABLED` | `true` | Set to `false` to turn limiting off |
+| `DUCKLING_RATELIMIT_DEFAULT` | `600 per minute` | Every `/api` endpoint not listed below |
+| `DUCKLING_RATELIMIT_CONVERT` | `30 per minute` | Starting conversions (`/api/convert*`), generating chunks, updating OCR settings |
+| `DUCKLING_RATELIMIT_HEAVY` | `5 per minute` | OCR backend installs, model downloads, docs builds, clearing history, cleanup, reconcile |
+| `DUCKLING_RATELIMIT_STORAGE_URI` | `memory://` | Where counters are stored |
+| `DUCKLING_TRUSTED_PROXIES` | `0` | Number of reverse proxies whose `X-Forwarded-For` entry is trusted |
+
+`/api/health`, the embedded docs site and `/api/convert/<job_id>/status` (polled while a conversion runs) are exempt. A batch request counts as one request; its size is capped separately by `DUCKLING_MAX_BATCH_ITEMS`.
+
+Limit values use the Flask-Limiter syntax and can be combined, for example `10 per minute;200 per hour`.
+
+!!! warning "Counters and multiple workers"
+    With `memory://` each Gunicorn worker keeps its own counters, so the effective limit is roughly the configured value times the number of workers. Use a shared store (`redis://host:6379/1`) for exact limits. `docker-compose.yml` does this by default.
+
+!!! warning "Behind a reverse proxy"
+    Behind a proxy every request appears to come from the proxy. Set `DUCKLING_TRUSTED_PROXIES` to the number of proxies in front of the backend (the bundled Compose files set `1` for the frontend nginx). Leave it at `0` when clients reach the backend directly, otherwise they could spoof `X-Forwarded-For` to avoid the limits.
+
 ### Nginx Rate Limiting
+
+For an additional limit at the edge:
 
 ```nginx
 # Define rate limit zone
@@ -204,24 +229,6 @@ server {
         proxy_pass http://localhost:5001;
     }
 }
-```
-
-### Flask-Limiter
-
-```python
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
-
-limiter = Limiter(
-    app,
-    key_func=get_remote_address,
-    default_limits=["200 per day", "50 per hour"]
-)
-
-@app.route("/api/convert", methods=["POST"])
-@limiter.limit("10 per minute")
-def convert():
-    pass
 ```
 
 ---

@@ -172,7 +172,20 @@ class Config:
     RAY_ADDRESS = os.getenv("DUCKLING_RAY_ADDRESS", "")
     LOG_LEVEL = os.getenv("DUCKLING_LOG_LEVEL", "INFO")
     LOG_FORMAT = os.getenv("DUCKLING_LOG_FORMAT", "text")
-    CORS_ORIGINS = get_server_config(BACKEND_DIR.parent).get("cors_origins", ["http://localhost:3000", "http://localhost:5173"])
+    CORS_ORIGINS = get_server_config(BACKEND_DIR.parent).get("cors_origins", ["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000", "http://127.0.0.1:5173"])
+
+    # Rate limiting (see rate_limit.py).
+    RATELIMIT_ENABLED = os.getenv("DUCKLING_RATELIMIT_ENABLED", "true").lower() == "true"
+    RATELIMIT_API_DEFAULT = os.getenv("DUCKLING_RATELIMIT_DEFAULT", "600 per minute")
+    RATELIMIT_CONVERT = os.getenv("DUCKLING_RATELIMIT_CONVERT", "30 per minute")
+    RATELIMIT_HEAVY = os.getenv("DUCKLING_RATELIMIT_HEAVY", "5 per minute")
+    RATELIMIT_STORAGE_URI = os.getenv("DUCKLING_RATELIMIT_STORAGE_URI", "memory://")
+    RATELIMIT_HEADERS_ENABLED = True
+    # If the shared store (e.g. Redis) is unreachable, keep limiting per process
+    # instead of failing requests or silently dropping the limit.
+    RATELIMIT_IN_MEMORY_FALLBACK_ENABLED = True
+    # Reverse proxies in front of the backend whose X-Forwarded-For entry is trusted.
+    TRUSTED_PROXIES = max(0, int(os.getenv("DUCKLING_TRUSTED_PROXIES", "0")))
 
 
 class DevelopmentConfig(Config):
@@ -188,6 +201,7 @@ class TestingConfig(Config):
     """Testing configuration."""
     TESTING = True
     DEBUG = True
+    RATELIMIT_ENABLED = False
     DATABASE_PATH = BACKEND_DIR / "test_history.db"
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{DATABASE_PATH}"
 

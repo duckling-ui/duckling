@@ -438,7 +438,7 @@ export default function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
                         {t("statsPanel.pagesPerSecOverTime")}
                         <InfoTooltip text={t("statsPanel.tooltipPagesPerSecOverTime")} />
                       </h3>
-                      <div className="h-48">
+                      <div className="h-48 themed-chart">
                         <ResponsiveContainer width="100%" height="100%">
                           <LineChart
                             data={statsQuery.data.conversions.pages_per_second_over_time.map(
@@ -454,20 +454,19 @@ export default function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
                             <CartesianGrid strokeDasharray="3 3" className="stroke-dark-700" />
                             <XAxis
                               dataKey="time"
-                              tick={{ fill: "#9ca3af", fontSize: 10 }}
-                              stroke="#6b7280"
+                              tick={{ fontSize: 10 }}
                             />
                             <YAxis
-                              tick={{ fill: "#9ca3af", fontSize: 10 }}
-                              stroke="#6b7280"
+                              tick={{ fontSize: 10 }}
                             />
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: "#1f2937",
-                                border: "1px solid #374151",
+                                backgroundColor: "rgb(var(--dark-800))",
+                                border: "1px solid rgb(var(--dark-600))",
+                                color: "rgb(var(--dark-100))",
                                 borderRadius: "0.5rem",
                               }}
-                              labelStyle={{ color: "#9ca3af" }}
+                              labelStyle={{ color: "rgb(var(--dark-300))" }}
                               formatter={(value: number | undefined) => [value != null ? value.toFixed(2) : "—", "pages/sec"]}
                             />
                             <Line

@@ -212,7 +212,7 @@ function StatusStep({ label, isComplete, isActive }: StatusStepProps) {
       >
         {isComplete ? (
           <svg
-            className="w-3 h-3 text-dark-950"
+            className="w-3 h-3 text-ink"
             viewBox="0 0 12 12"
             fill="none"
             aria-hidden="true"

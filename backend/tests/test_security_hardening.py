@@ -168,6 +168,11 @@ class TestCrossSiteWrites:
         response = client.post("/api/settings/reset", headers={"Origin": "http://localhost:3000"})
         assert response.status_code == 200
 
+    def test_loopback_ip_dev_origin_passes(self, client):
+        """The dev frontend opened as http://127.0.0.1:3000 must keep working."""
+        response = client.post("/api/settings/reset", headers={"Origin": "http://127.0.0.1:3000"})
+        assert response.status_code == 200
+
     def test_same_host_origin_passes(self, client):
         response = client.post(
             "/api/settings/reset",

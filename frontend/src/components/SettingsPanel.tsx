@@ -272,11 +272,11 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                               <button
                                 onClick={() => ocr.installBackend(status.id)}
                                 disabled={ocr.isInstalling}
-                                className="px-3 py-1.5 bg-primary-500 hover:bg-primary-600 disabled:bg-dark-600 text-dark-950 text-xs font-medium rounded-lg transition-colors flex items-center gap-2"
+                                className="px-3 py-1.5 bg-primary-500 hover:bg-primary-600 disabled:bg-dark-600 text-ink text-xs font-medium rounded-lg transition-colors flex items-center gap-2"
                               >
                                 {ocr.isInstalling ? (
                                   <>
-                                    <div className="w-3 h-3 border-2 border-dark-950 border-t-transparent rounded-full animate-spin" />
+                                    <div className="w-3 h-3 border-2 border-ink border-t-transparent rounded-full animate-spin" />
                                     {t("settings.actions.installing")}
                                   </>
                                 ) : (
@@ -1153,9 +1153,7 @@ function ToggleSetting({
 
   return (
     <div
-      className={`flex items-start justify-between gap-4 ${
-        disabled ? "opacity-50" : ""
-      }`}
+      className="flex items-start justify-between gap-4"
     >
       <div className="flex-1">
         <p id={labelId} className="text-sm font-medium text-dark-200">
@@ -1174,15 +1172,17 @@ function ToggleSetting({
         onClick={() => onChange(!checked)}
         disabled={disabled}
         className={`
-          relative w-11 h-6 shrink-0 rounded-full transition-colors duration-200
-          ${checked ? "bg-primary-500" : "bg-dark-600"}
-          ${disabled ? "cursor-not-allowed" : "cursor-pointer"}
+          relative w-11 h-6 shrink-0 rounded-full border transition-colors duration-200
+          ${checked ? "bg-primary-500 border-primary-600" : "bg-dark-800 border-control"}
+          ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}
         `}
       >
         <motion.div
-          className="absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm"
+          className={`absolute top-[3px] w-4 h-4 rounded-full shadow-sm ${
+            checked ? "bg-ink" : "bg-dark-300"
+          }`}
           aria-hidden="true"
-          animate={{ left: checked ? "24px" : "4px" }}
+          animate={{ left: checked ? "23px" : "3px" }}
           transition={
             reduceMotion
               ? { duration: 0 }
@@ -1218,7 +1218,7 @@ function SelectSetting({
   const controlId = `${id}-control`;
 
   return (
-    <div className={`${disabled ? "opacity-50" : ""}`}>
+    <div>
       <div className="mb-2">
         <label
           id={labelId}
@@ -1237,7 +1237,7 @@ function SelectSetting({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         aria-describedby={descId}
-        className="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-lg text-dark-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:cursor-not-allowed"
+        className="w-full px-3 py-2 bg-dark-700 border border-control rounded-lg text-dark-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -1278,7 +1278,7 @@ function SliderSetting({
   const valueId = `${id}-value`;
 
   return (
-    <div className={`${disabled ? "opacity-50" : ""}`}>
+    <div>
       <div className="mb-2 flex items-center justify-between gap-2">
         <div>
           <label
@@ -1310,7 +1310,7 @@ function SliderSetting({
         onChange={(e) => onChange(parseFloat(e.target.value))}
         disabled={disabled}
         aria-describedby={`${descId} ${valueId}`}
-        className="w-full h-2 bg-dark-600 rounded-lg appearance-none cursor-pointer accent-primary-500 disabled:cursor-not-allowed"
+        className="w-full h-2 bg-dark-500 rounded-lg appearance-none cursor-pointer accent-primary-500 disabled:cursor-not-allowed disabled:opacity-50"
       />
       <div className="flex justify-between text-xs text-dark-500 mt-1">
         <span>{min}</span>
@@ -1346,7 +1346,7 @@ function NumberSetting({
   const controlId = `${id}-control`;
 
   return (
-    <div className={`${disabled ? "opacity-50" : ""}`}>
+    <div>
       <div className="mb-2">
         <label
           id={labelId}
@@ -1368,7 +1368,7 @@ function NumberSetting({
         onChange={(e) => onChange(parseInt(e.target.value) || 0)}
         disabled={disabled}
         aria-describedby={descId}
-        className="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-lg text-dark-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:cursor-not-allowed"
+        className="w-full px-3 py-2 bg-dark-700 border border-control rounded-lg text-dark-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50"
       />
     </div>
   );

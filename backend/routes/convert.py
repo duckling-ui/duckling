@@ -42,6 +42,7 @@ from config import DEFAULT_CONVERSION_SETTINGS, OUTPUT_FOLDER, BACKEND_DIR
 from routes.settings import load_settings
 from models.conversion_options import merge_settings
 from utils.security import validate_job_id, get_validated_output_dir, safe_http_get
+from rate_limit import convert_limit, limiter
 
 logger = logging.getLogger(__name__)
 
@@ -527,6 +528,7 @@ def download_from_url_with_images(url: str, job_id: str = None) -> tuple[str, st
 
 
 @convert_bp.route("/convert", methods=["POST"])
+@limiter.limit(convert_limit)
 def upload_and_convert():
     """
     Upload a document and start conversion.
@@ -625,6 +627,7 @@ def upload_and_convert():
 
 
 @convert_bp.route("/convert/url", methods=["POST"])
+@limiter.limit(convert_limit)
 def convert_from_url():
     """
     Convert a document from a URL.
@@ -729,6 +732,7 @@ def convert_from_url():
 
 
 @convert_bp.route("/convert/url/batch", methods=["POST"])
+@limiter.limit(convert_limit)
 def convert_from_urls_batch():
     """
     Convert multiple documents from URLs.
@@ -861,6 +865,7 @@ def convert_from_urls_batch():
 
 
 @convert_bp.route("/convert/batch", methods=["POST"])
+@limiter.limit(convert_limit)
 def upload_and_convert_batch():
     """
     Upload multiple documents and start batch conversion.
@@ -983,6 +988,7 @@ def upload_and_convert_batch():
 
 
 @convert_bp.route("/convert/batch/connectors", methods=["POST"])
+@limiter.limit(convert_limit)
 def convert_with_connectors():
     """Accept connector-based batch requests (jobkit integration point)."""
     if not request.is_json:
@@ -1005,6 +1011,7 @@ def convert_with_connectors():
 
 
 @convert_bp.route("/convert/<job_id>/status", methods=["GET"])
+@limiter.exempt
 def get_conversion_status(job_id: str):
     """
     Get the status of a conversion job.

@@ -271,7 +271,7 @@ export default function DropZone({
             onClick={() => setInputMode("file")}
             className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
               inputMode === "file"
-                ? "bg-primary-500 text-white"
+                ? "bg-primary-500 text-ink"
                 : "text-dark-300 hover:text-dark-100"
             }`}
             disabled={isUploading}
@@ -304,7 +304,7 @@ export default function DropZone({
             onClick={() => setInputMode("url")}
             className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
               inputMode === "url"
-                ? "bg-primary-500 text-white"
+                ? "bg-primary-500 text-ink"
                 : "text-dark-300 hover:text-dark-100"
             }`}
             disabled={isUploading}
@@ -342,7 +342,7 @@ export default function DropZone({
             value={pageRangeStart}
             onChange={(e) => setPageRangeStart(e.target.value)}
             placeholder={t("dropzone.pageRange.startPlaceholder")}
-            className="w-full rounded-md border border-dark-700 bg-dark-800 px-3 py-2 text-sm text-dark-100"
+            className="w-full rounded-md border border-control bg-dark-800 px-3 py-2 text-sm text-dark-100"
             disabled={isUploading}
           />
           <input
@@ -351,7 +351,7 @@ export default function DropZone({
             value={pageRangeEnd}
             onChange={(e) => setPageRangeEnd(e.target.value)}
             placeholder={t("dropzone.pageRange.endPlaceholder")}
-            className="w-full rounded-md border border-dark-700 bg-dark-800 px-3 py-2 text-sm text-dark-100"
+            className="w-full rounded-md border border-control bg-dark-800 px-3 py-2 text-sm text-dark-100"
             disabled={isUploading}
           />
         </div>
@@ -366,7 +366,7 @@ export default function DropZone({
         <div {...getRootProps()}>
           <motion.div
             className={`
-              relative overflow-hidden rounded-2xl border-2 border-dashed p-8
+              relative overflow-hidden rounded-2xl border-2 border-dashed p-4 sm:p-8
               transition-all duration-300 cursor-pointer
               ${
                 isDragActive
@@ -380,13 +380,17 @@ export default function DropZone({
             whileHover={!disabled && !isUploading ? { scale: 1.01 } : undefined}
             whileTap={!disabled && !isUploading ? { scale: 0.99 } : undefined}
           >
-            <input {...getInputProps(directoryInputProps)} />
+            <input
+              {...getInputProps(directoryInputProps)}
+              aria-label={t("dropzone.folderInputLabel")}
+            />
             <input
               ref={filesOnlyInputRef}
               type="file"
               className="hidden"
               multiple
               data-testid="dropzone-file-input"
+              aria-label={t("dropzone.filesInputLabel")}
               onChange={handleNativeMultiFileInputChange}
               disabled={disabled || isUploading}
             />
@@ -395,7 +399,7 @@ export default function DropZone({
             <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 via-transparent to-primary-500/5 pointer-events-none" />
 
             {/* Content */}
-            <div className="relative z-10 flex flex-col items-center justify-center text-center">
+            <div className="relative z-10 flex flex-col items-center justify-center text-center w-full min-w-0">
               <AnimatePresence mode="wait">
                 {isUploading ? (
                   <motion.div
@@ -403,7 +407,7 @@ export default function DropZone({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="flex flex-col items-center"
+                    className="flex flex-col items-center w-full min-w-0"
                   >
                     <div className="w-16 h-16 mb-4">
                       <svg
@@ -436,7 +440,7 @@ export default function DropZone({
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex flex-col items-center"
+                    className="flex flex-col items-center w-full min-w-0"
                   >
                     <div className="w-16 h-16 mb-4 text-primary-400">
                       <svg
@@ -464,7 +468,7 @@ export default function DropZone({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="flex flex-col items-center"
+                    className="flex flex-col items-center w-full min-w-0"
                   >
                     <div className="w-16 h-16 mb-4 text-dark-400">
                       <svg
@@ -504,7 +508,7 @@ export default function DropZone({
                       {FORMAT_CATEGORIES.map((category) => (
                         <div
                           key={category.nameKey}
-                          className="flex items-center gap-1.5"
+                          className="flex flex-wrap items-center justify-center gap-1.5"
                         >
                           <span className="text-xs text-dark-500">
                             {t(`dropzone.categories.${category.nameKey}`)}:
@@ -591,7 +595,7 @@ export default function DropZone({
                 value={urlsInput}
                 onChange={(e) => setUrlsInput(e.target.value)}
                 placeholder={t("dropzone.multipleUrlsPlaceholder")}
-                className="w-full h-40 px-4 py-3 bg-dark-800 border border-dark-600 rounded-lg text-dark-100 placeholder-dark-500 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 resize-none font-mono text-sm"
+                className="w-full h-40 px-4 py-3 bg-dark-800 border border-control rounded-lg text-dark-100 placeholder-dark-500 focus:outline-none focus:border-primary-400 focus:ring-1 focus:ring-primary-400 resize-none font-mono text-sm"
                 disabled={isUploading}
               />
               <div className="flex items-center justify-between mt-3">
@@ -607,7 +611,7 @@ export default function DropZone({
                     !urlsInput.trim() ||
                     !onUrlsSubmitted
                   }
-                  className="px-6 py-2 bg-primary-500 hover:bg-primary-600 disabled:bg-primary-500/50 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors flex items-center gap-2"
+                  className="px-6 py-2 bg-primary-500 hover:bg-primary-600 disabled:bg-primary-500/50 disabled:cursor-not-allowed text-ink font-medium rounded-lg transition-colors flex items-center gap-2"
                 >
                   {isUploading ? (
                     <>
@@ -671,7 +675,9 @@ export default function DropZone({
             exit={{ opacity: 0, y: -10 }}
             className="mt-3 p-3 bg-red-500/10 border border-red-500/30 rounded-lg"
           >
-            <p className="text-sm text-red-400">{error}</p>
+            <p className="text-sm text-red-400" role="alert">
+              {error}
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

@@ -5,7 +5,7 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto se adhiere al [Versionado Semántico](https://semver.org/spec/v2.0.0.html).
 
-**Última versión:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
+**Última versión:** [0.2.0](https://github.com/duckling-ui/duckling/releases/tag/v0.2.0) (2026-12-02)
 
 ## [Sin publicar]
 
@@ -14,11 +14,36 @@ y este proyecto se adhiere al [Versionado Semántico](https://semver.org/spec/v2
 - Autenticación de usuarios
 - Integración con almacenamiento en la nube
 - Plantillas de conversión
-- Limitación de tasa de API
 - WebSocket para actualizaciones en tiempo real
-- Alternancia tema oscuro/claro
-- Atajos de teclado
-- Mejoras de accesibilidad (WCAG 2.1)
+
+## [0.2.0] - 2026-12-02
+
+Refuerzo de seguridad y limitación de peticiones de la API, un tema claro, atajos de teclado y una revisión de accesibilidad según WCAG 2.1 A/AA; las capturas de pantalla de la documentación se han renovado en ambos temas y en los cuatro idiomas.
+
+### Añadido
+
+- Tema claro y un botón en la cabecera para alternar entre claro y oscuro. La elección se recuerda; hasta que elija, Duckling sigue la configuración del sistema operativo.
+- Atajos de teclado para las acciones principales, con un diálogo de ayuda (pulse `?` o use el botón de teclado de la cabecera) y un interruptor para desactivarlos.
+
+### Accesibilidad
+
+- Auditoría WCAG 2.1 A/AA de la aplicación en ambos temas (axe-core más comprobaciones de contraste, reflujo y teclado), con los hallazgos corregidos: contraste de los controles de formulario y del anillo de foco, etiquetas de las entradas de archivo, nombres accesibles que coinciden con el texto visible, estado indicado con palabras además del color, anuncios al completar o fallar una conversión, enlace de salto, compatibilidad con movimiento reducido, y cabecera y zona de carga que se adaptan a 320 px.
+- Sitio de documentación: colores de cabecera, enlaces y encabezados de tabla oscurecidos para alcanzar 4,5:1.
+- Panel de documentación: la documentación integrada sigue ahora el tema claro/oscuro de la aplicación, Escape cierra el panel aunque el foco esté dentro de la documentación y las capturas de pantalla se cargan (en el panel aparecían rotas por usar rutas absolutas).
+
+### Seguridad
+
+- Limitación de tasa de la API: límites por cliente en todos los endpoints `/api`, con límites más estrictos para iniciar conversiones y para instalaciones, descargas de modelos, compilaciones de la documentación y borrados masivos. Las solicitudes limitadas reciben `429` con `Retry-After`. Consulte [Limitación de tasa](deployment/security.md#limitacion-de-tasa).
+- Protección SSRF de la conversión por URL reescrita: las redirecciones se validan salto a salto, las conexiones se fijan a la dirección validada y se bloquean IPv6 con IPv4 mapeada, CGNAT, NAT64 y otros rangos no públicos.
+- Docker Compose enlaza ahora el backend y el frontend a `127.0.0.1` de forma predeterminada; establezca `DUCKLING_BIND_ADDRESS=0.0.0.0` para exponerlos. Redis ya no se publica en el host.
+- Las solicitudes a la API que modifican estado desde otros orígenes se rechazan con 403.
+- El `api_key` definido en `DUCKLING_CONFIG_FILE` ahora se aplica (antes solo `DUCKLING_API_KEY`), y la clave se compara en tiempo constante.
+- La vista previa de Markdown renderizada se sanea con DOMPurify; el iframe de la vista previa HTML está totalmente aislado (sandbox).
+- `DEBUG` ahora está desactivado de forma predeterminada. Establezca `DEBUG=true` para el desarrollo local; el depurador nunca se sirve en un host que no sea loopback.
+- Ya no se aceptan valores de marcador de posición para `SECRET_KEY`. Sin una clave real, el backend genera una y la guarda en `.secret_key` en la carpeta de datos.
+- Eliminar una conversión ya no elimina el contenido deduplicado compartido con otras conversiones.
+- `POST /api/history/cleanup` rechaza `days` / `max_age_hours` inferiores a 1.
+- Los endpoints por lotes aceptan como máximo 50 elementos por solicitud (`DUCKLING_MAX_BATCH_ITEMS`).
 
 ## [0.1.1] - 2026-12-01
 

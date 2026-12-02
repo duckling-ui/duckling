@@ -13,6 +13,12 @@ Referencia completa (inglés): [Server Configuration](../../deployment/server-co
 | `DUCKLING_LOG_FORMAT` | `text` o `json` |
 | `DUCKLING_ENGINE_KIND` | `local`, `rq` o `ray` |
 | `DUCKLING_RQ_REDIS_URL` | URL Redis para modo RQ |
+| `DUCKLING_RATELIMIT_ENABLED` | Limitación de tasa por cliente activada/desactivada (predeterminado `true`; consulte [Seguridad](security.md#limitacion-de-tasa)) |
+| `DUCKLING_RATELIMIT_DEFAULT` | Límite para la mayoría de los endpoints `/api` (predeterminado `600 per minute`) |
+| `DUCKLING_RATELIMIT_CONVERT` | Límite para los endpoints que inician conversiones (predeterminado `30 per minute`) |
+| `DUCKLING_RATELIMIT_HEAVY` | Límite para instalaciones, descargas de modelos, compilaciones de la documentación y borrados masivos (predeterminado `5 per minute`) |
+| `DUCKLING_RATELIMIT_STORAGE_URI` | Almacén de contadores (predeterminado `memory://`); `redis://…` los comparte entre workers |
+| `DUCKLING_TRUSTED_PROXIES` | Número de proxies inversos en cuya entrada `X-Forwarded-For` se confía para la dirección del cliente (predeterminado `0`) |
 
 ## Orquestación
 

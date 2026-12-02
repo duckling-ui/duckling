@@ -429,7 +429,7 @@ export default function ExportOptions({
               px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap transition-colors
               ${
                 activeTab === tab.id
-                  ? "bg-primary-500 text-dark-950"
+                  ? "bg-primary-500 text-ink"
                   : "bg-dark-800 text-dark-300 hover:bg-dark-700"
               }
             `}
@@ -438,7 +438,7 @@ export default function ExportOptions({
             {tab.count !== undefined && tab.count > 0 && (
               <span
                 className={`ml-2 px-1.5 py-0.5 rounded text-xs ${
-                  activeTab === tab.id ? "bg-dark-950/30" : "bg-dark-700"
+                  activeTab === tab.id ? "bg-white/30" : "bg-dark-700"
                 }`}
               >
                 {tab.count}
@@ -487,7 +487,7 @@ export default function ExportOptions({
                             w-10 h-10 rounded-lg flex items-center justify-center font-mono font-bold text-sm
                             ${
                               selectedFormat === format
-                                ? "bg-primary-500 text-dark-950"
+                                ? "bg-primary-500 text-ink"
                                 : "bg-dark-700 text-dark-300"
                             }
                           `}
@@ -524,7 +524,7 @@ export default function ExportOptions({
               {/* Download button */}
               <motion.button
                 onClick={() => onDownload(selectedFormat)}
-                className="w-full mt-6 py-3 px-6 bg-primary-500 hover:bg-primary-600 text-dark-950 font-semibold rounded-xl transition-colors duration-200 flex items-center justify-center gap-2"
+                className="w-full mt-6 py-3 px-6 bg-primary-500 hover:bg-primary-600 text-ink font-semibold rounded-xl transition-colors duration-200 flex items-center justify-center gap-2"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
@@ -808,7 +808,7 @@ export default function ExportOptions({
                       }
                     }}
                     disabled={generatingChunks}
-                    className="mt-4 py-2 px-4 bg-primary-500 hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed text-dark-900 font-medium rounded-xl transition-colors"
+                    className="mt-4 py-2 px-4 bg-primary-500 hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed text-ink font-medium rounded-xl transition-colors"
                   >
                     {generatingChunks
                       ? t("export.generatingChunks")
@@ -899,7 +899,7 @@ export default function ExportOptions({
                     onClick={() => setPreviewMode("rendered")}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
                       previewMode === "rendered"
-                        ? "bg-primary-500 text-dark-950"
+                        ? "bg-primary-500 text-ink"
                         : "text-dark-400 hover:text-dark-200"
                     }`}
                   >
@@ -909,7 +909,7 @@ export default function ExportOptions({
                     onClick={() => setPreviewMode("raw")}
                     className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
                       previewMode === "raw"
-                        ? "bg-primary-500 text-dark-950"
+                        ? "bg-primary-500 text-ink"
                         : "text-dark-400 hover:text-dark-200"
                     }`}
                   >
@@ -1056,7 +1056,7 @@ export default function ExportOptions({
                         selectedImage.filename
                       )
                     }
-                    className="ml-4 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-dark-950 font-medium rounded-lg transition-colors flex items-center gap-2"
+                    className="ml-4 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-ink font-medium rounded-lg transition-colors flex items-center gap-2"
                   >
                     <svg
                       className="w-4 h-4"

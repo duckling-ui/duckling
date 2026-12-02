@@ -10,7 +10,8 @@
     "name": "Duckling",
     "tagline": "Conversion de documents",
     "poweredBy": "Propulsé par",
-    "doclingLinkAria": "Docling — bibliothèque open source de conversion de documents sur GitHub (s’ouvre dans un nouvel onglet)"
+    "doclingLinkAria": "Docling — bibliothèque open source de conversion de documents sur GitHub (s’ouvre dans un nouvel onglet)",
+    "skipToContent": "Aller au contenu principal"
   },
   "actions": {
     "documentation": "Documentation",
@@ -64,7 +65,6 @@
     "notBuiltYet": "La documentation n'est pas encore générée.",
     "fullAt": "Documentation complète sur",
     "openDocsSiteLink": "Ouvrir le site de documentation complet dans un nouvel onglet",
-    "openDocsSiteAria": "Ouvrir le site de documentation généré dans un nouvel onglet du navigateur",
     "expandAllNav": "Développer toutes les sections de documentation",
     "collapseAllNav": "Réduire toutes les sections de documentation"
   },
@@ -318,7 +318,13 @@
     "clearConfirm": "Voulez-vous vraiment effacer tout l'historique ?",
     "loadEntry": "Charger cette conversion",
     "deleteEntry": "Supprimer de l'historique",
-    "scrollRegion": "Liste de l'historique des conversions"
+    "scrollRegion": "Liste de l'historique des conversions",
+    "status": {
+      "pending": "En attente",
+      "processing": "En cours",
+      "failed": "Échec",
+      "completed": "Terminée"
+    }
   },
   "statsPanel": {
     "title": "Statistiques",
@@ -429,7 +435,9 @@
       "description": "Traiter seulement un sous-ensemble de pages (début/fin, indexées à partir de 1)",
       "startPlaceholder": "Page de début",
       "endPlaceholder": "Page de fin"
-    }
+    },
+    "folderInputLabel": "Choisir un dossier à envoyer",
+    "filesInputLabel": "Choisir des fichiers à envoyer"
   },
   "export": {
     "completeTitle": "Conversion terminée !",
@@ -528,5 +536,26 @@
     "stepStatusComplete": "Terminé",
     "stepStatusActive": "En cours",
     "stepStatusPending": "En attente"
+  },
+  "theme": {
+    "switchToLight": "Passer au thème clair",
+    "switchToDark": "Passer au thème sombre"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "description": "Les raccourcis fonctionnent lorsque vous ne saisissez pas de texte dans un champ et qu'aucun panneau n'est ouvert.",
+    "enable": "Activer les raccourcis clavier",
+    "columnKey": "Touche",
+    "columnAction": "Action",
+    "showHelp": "Afficher les raccourcis clavier",
+    "openSettings": "Ouvrir les paramètres",
+    "openHistory": "Ouvrir l'historique",
+    "openStats": "Ouvrir les statistiques",
+    "openDocs": "Ouvrir la documentation",
+    "toggleTheme": "Basculer entre le thème clair et le thème sombre",
+    "focusUpload": "Aller à l'envoi de fichiers",
+    "focusUrls": "Aller à la saisie d'URL",
+    "newConversion": "Démarrer une nouvelle conversion",
+    "closePanel": "Fermer le panneau ou la boîte de dialogue ouverte"
   }
 }

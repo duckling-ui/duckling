@@ -10,7 +10,7 @@ from typing import Any, Dict
 
 DEFAULT_SERVER_CONFIG: Dict[str, Any] = {
     "api_key": "",
-    "cors_origins": ["http://localhost:3000", "http://localhost:5173"],
+    "cors_origins": ["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000", "http://127.0.0.1:5173"],
     "engine": {
         "kind": "local",
         "rq_redis_url": "redis://redis:6379/0",

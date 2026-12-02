@@ -1,15 +1,23 @@
 import type { Locator, Page } from '@playwright/test';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { Locale } from './paths.js';
+import type { Locale, Theme } from './paths.js';
 import { SAMPLE_PDF_PATH } from './config.js';
 import { BACKEND_BASE_URL } from './config.js';
 import { screenshotPath } from './paths.js';
 
 const LOCALE_STORAGE_KEY = 'duckling.locale';
+const THEME_STORAGE_KEY = 'duckling.theme';
 
-export async function preparePage(page: Page): Promise<void> {
-  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+export async function preparePage(page: Page, theme: Theme = 'dark'): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
+  // The app reads its theme from localStorage before first paint.
+  await page.addInitScript(
+    ([key, value]) => {
+      window.localStorage.setItem(key, value);
+    },
+    [THEME_STORAGE_KEY, theme] as const,
+  );
   await page.addInitScript(() => {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -69,6 +77,13 @@ export async function waitForAppReady(page: Page, locale: Locale): Promise<void>
   await page.getByText(LOCALE_HEADING[locale]).waitFor({ state: 'visible' });
 }
 
+export async function expectTheme(page: Page, theme: Theme): Promise<void> {
+  await page.waitForFunction(
+    (expected) => document.documentElement.getAttribute('data-theme') === expected,
+    theme,
+  );
+}
+
 export async function screenshotLocator(
   locator: Locator,
   outputPath: string,
@@ -126,6 +141,15 @@ export async function captureHistoryPanel(page: Page, locale: Locale): Promise<v
   await screenshotLocator(page.getByTestId('history-panel'), screenshotPath('ui/history-panel', locale));
   await page.keyboard.press('Escape');
   await page.getByTestId('history-panel').waitFor({ state: 'hidden' });
+}
+
+export async function captureShortcutsDialog(page: Page, locale: Locale): Promise<void> {
+  await page.getByTestId('shortcuts-button').click();
+  const dialog = page.getByTestId('shortcuts-dialog');
+  await dialog.waitFor({ state: 'visible' });
+  await screenshotLocator(dialog, screenshotPath('ui/shortcuts-dialog', locale));
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
 }
 
 export async function captureDropzoneHover(page: Page, locale: Locale): Promise<void> {
@@ -244,6 +268,68 @@ export async function captureSettingsSection(
   const section = page.locator(`[data-section="${sectionId}"]`);
   await section.scrollIntoViewIfNeeded();
   await screenshotLocator(section, outputPath);
+}
+
+/** OCR section with Tesseract selected (shows its availability / install notice). */
+export async function captureTesseractSelected(page: Page, locale: Locale): Promise<void> {
+  const section = page.locator('[data-section="ocr"]');
+  const backend = section.locator('select').first();
+  const original = await backend.inputValue();
+  const hasTesseract = (await backend.locator('option[value="tesseract"]').count()) > 0;
+  if (!hasTesseract) return;
+
+  const selected = await backend
+    .selectOption('tesseract', { timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!selected) return;
+  await page.waitForTimeout(1200);
+  await section.scrollIntoViewIfNeeded();
+  await screenshotLocator(section, screenshotPath('settings/settings-ocr-tesseract', locale));
+
+  if (original !== 'tesseract') {
+    await backend.selectOption(original, { timeout: 10_000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
+  }
+}
+
+/**
+ * The enrichment warning only shows while a slow enrichment option is on.
+ * Turn options on one at a time until it appears, capture it, and restore.
+ */
+export async function captureEnrichmentWarning(page: Page, locale: Locale): Promise<void> {
+  const section = page.locator('[data-section="enrichment"]');
+  const warning = page.getByTestId('settings-enrichment-warning');
+  if (await warning.isVisible()) {
+    await screenshotLocator(warning, screenshotPath('settings/settings-enrichment-warning', locale));
+    return;
+  }
+
+  const switches = section.getByRole('switch');
+  const count = await switches.count();
+  for (let i = 0; i < count; i += 1) {
+    const toggle = switches.nth(i);
+    if ((await toggle.getAttribute('aria-checked')) === 'true' || (await toggle.isDisabled())) continue;
+
+    const toggled = await toggle
+      .click({ timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!toggled) continue;
+    const appeared = await warning
+      .waitFor({ state: 'visible', timeout: 1500 })
+      .then(() => true)
+      .catch(() => false);
+    if (appeared) {
+      await warning.scrollIntoViewIfNeeded();
+      await screenshotLocator(warning, screenshotPath('settings/settings-enrichment-warning', locale));
+    }
+    // Restore the option before trying the next one.
+    await page.waitForTimeout(400);
+    await toggle.click({ timeout: 10_000 }).catch(() => undefined);
+    await page.waitForTimeout(600);
+    if (appeared) return;
+  }
 }
 
 export async function uploadSamplePdf(page: Page): Promise<void> {
@@ -368,6 +454,33 @@ export async function captureConversionShots(page: Page, locale: Locale): Promis
       await firstImageCard.hover();
       await page.waitForTimeout(400);
       await screenshotLocator(exportOptions, screenshotPath('features/images-hover', locale));
+    }
+
+    // Full-size image viewer
+    // The card shows a hover overlay above the image, so click the card itself
+    // and never wait longer than a few seconds: a missing lightbox must not
+    // stall the whole capture run.
+    const firstImage = exportOptions.locator('.group').first();
+    const clicked = (await firstImage.count())
+      ? await firstImage
+          .click({ timeout: 5000, position: { x: 20, y: 20 } })
+          .then(() => true)
+          .catch(() => false)
+      : false;
+    if (clicked) {
+      const lightbox = page.locator('.fixed.inset-0.z-50').filter({ has: page.locator('img') }).first();
+      const opened = await lightbox
+        .waitFor({ state: 'visible', timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (opened) {
+        await page.waitForTimeout(500);
+        const lightboxPath = screenshotPath('features/images-lightbox', locale);
+        await fs.mkdir(path.dirname(lightboxPath), { recursive: true });
+        await page.screenshot({ path: lightboxPath, animations: 'disabled' });
+        await lightbox.locator('button').first().click({ timeout: 5000 }).catch(() => page.keyboard.press('Escape'));
+        await lightbox.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => undefined);
+      }
     }
   }
 

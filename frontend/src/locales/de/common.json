@@ -10,7 +10,8 @@
     "name": "Duckling",
     "tagline": "Dokumentkonvertierung",
     "poweredBy": "Powered by",
-    "doclingLinkAria": "Docling — Open-Source-Bibliothek zur Dokumentkonvertierung auf GitHub (öffnet in neuem Tab)"
+    "doclingLinkAria": "Docling — Open-Source-Bibliothek zur Dokumentkonvertierung auf GitHub (öffnet in neuem Tab)",
+    "skipToContent": "Zum Hauptinhalt springen"
   },
   "actions": {
     "documentation": "Dokumentation",
@@ -67,7 +68,6 @@
     "notBuiltYet": "Dokumentation ist noch nicht erstellt.",
     "fullAt": "Vollständige Dokumentation unter",
     "openDocsSiteLink": "Vollständige Dokumentation in neuem Tab öffnen",
-    "openDocsSiteAria": "Erstellte Dokumentationswebsite in neuem Browser-Tab öffnen",
     "expandAllNav": "Alle Dokumentationsabschnitte aufklappen",
     "collapseAllNav": "Alle Dokumentationsabschnitte zuklappen"
   },
@@ -321,7 +321,13 @@
     "clearConfirm": "Möchtest du wirklich den gesamten Verlauf löschen?",
     "loadEntry": "Diese Konvertierung laden",
     "deleteEntry": "Aus dem Verlauf entfernen",
-    "scrollRegion": "Liste des Konvertierungsverlaufs"
+    "scrollRegion": "Liste des Konvertierungsverlaufs",
+    "status": {
+      "pending": "Ausstehend",
+      "processing": "Wird verarbeitet",
+      "failed": "Fehlgeschlagen",
+      "completed": "Abgeschlossen"
+    }
   },
   "statsPanel": {
     "title": "Statistiken",
@@ -432,7 +438,9 @@
       "description": "Nur einen Teil der Seiten verarbeiten (Start/Ende, 1-basiert)",
       "startPlaceholder": "Startseite",
       "endPlaceholder": "Endseite"
-    }
+    },
+    "folderInputLabel": "Ordner zum Hochladen auswählen",
+    "filesInputLabel": "Dateien zum Hochladen auswählen"
   },
   "export": {
     "completeTitle": "Konvertierung abgeschlossen!",
@@ -531,5 +539,26 @@
     "stepStatusComplete": "Abgeschlossen",
     "stepStatusActive": "Läuft",
     "stepStatusPending": "Ausstehend"
+  },
+  "theme": {
+    "switchToLight": "Zum hellen Design wechseln",
+    "switchToDark": "Zum dunklen Design wechseln"
+  },
+  "shortcuts": {
+    "title": "Tastaturkürzel",
+    "description": "Tastaturkürzel funktionieren, wenn Sie nicht in ein Feld tippen und kein Bereich geöffnet ist.",
+    "enable": "Tastaturkürzel aktivieren",
+    "columnKey": "Taste",
+    "columnAction": "Aktion",
+    "showHelp": "Tastaturkürzel anzeigen",
+    "openSettings": "Einstellungen öffnen",
+    "openHistory": "Verlauf öffnen",
+    "openStats": "Statistiken öffnen",
+    "openDocs": "Dokumentation öffnen",
+    "toggleTheme": "Zwischen hellem und dunklem Design wechseln",
+    "focusUpload": "Zum Datei-Upload",
+    "focusUrls": "Zur URL-Eingabe",
+    "newConversion": "Neue Konvertierung starten",
+    "closePanel": "Geöffneten Bereich oder Dialog schließen"
   }
 }

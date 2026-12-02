@@ -33,6 +33,13 @@ services:
       - FLASK_HOST=0.0.0.0
       - FLASK_PORT=5001
       - DUCKLING_API_KEY=${DUCKLING_API_KEY:-}
+      # Rate limiting. No Redis in this stack, so counters are kept per
+      # Gunicorn worker; point DUCKLING_RATELIMIT_STORAGE_URI at Redis for exact limits.
+      - DUCKLING_RATELIMIT_ENABLED=${DUCKLING_RATELIMIT_ENABLED:-true}
+      - DUCKLING_RATELIMIT_STORAGE_URI=${DUCKLING_RATELIMIT_STORAGE_URI:-memory://}
+      # The frontend nginx proxies /api: trust its X-Forwarded-For entry so
+      # limits apply per client instead of to the proxy as a whole.
+      - DUCKLING_TRUSTED_PROXIES=${DUCKLING_TRUSTED_PROXIES:-1}
     healthcheck:
       test:
         [

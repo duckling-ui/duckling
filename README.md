@@ -13,9 +13,10 @@
 
 A modern, user-friendly browser-based graphical interface for [Docling](https://github.com/docling-project/docling) - the powerful document conversion library by IBM.
 
-**Current release:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) — PDF page-image integrity for OCR/VLM ([issue #68](https://github.com/duckling-ui/duckling/issues/68)): MuPDF prerender, font preflight, Cyrillic coverage warnings, and effective renderer metadata. See [CHANGELOG.md](CHANGELOG.md).
+**Current release:** [0.2.0](https://github.com/duckling-ui/duckling/releases/tag/v0.2.0) — security hardening and API rate limiting, a light theme with a header toggle, keyboard shortcuts, and a WCAG 2.1 A/AA accessibility pass. See [CHANGELOG.md](CHANGELOG.md).
 
-![Duckling Screenshot](docs/assets/screenshots/ui/main-english.png)
+![Duckling Screenshot (dark theme)](docs/assets/screenshots/ui/main-english.png#gh-dark-mode-only)
+![Duckling Screenshot (light theme)](docs/assets/screenshots/ui/main-english-light.png#gh-light-mode-only)
 
 ## Features
 
@@ -36,7 +37,8 @@ A modern, user-friendly browser-based graphical interface for [Docling](https://
 - **Document Persistence**: Processed documents are stored on disk and can be reloaded from history
 - **Content Deduplication**: Same file with identical settings reuses stored output (instant cache hits)
 - **Highly Configurable**: Customize OCR, tables, images, performance, and chunking settings
-- **Beautiful Dark Theme**: Easy on the eyes with a modern, professional design
+- **Light and Dark Themes**: Switch with one click; follows your system setting by default
+- **Keyboard Shortcuts**: Single-key shortcuts for the main actions (press `?` for the list), which can be turned off
 - **Accessibility**: Keyboard-friendly slide-overs named with `aria-label`, focus trap and restore, labeled controls and progress, focusable scroll regions for long content, link underlines (not color alone), and docs styling/scripts described in [Accessibility](docs/contributing/accessibility.md)
 
 ## Supported Input Formats

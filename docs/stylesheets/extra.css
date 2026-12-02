@@ -201,3 +201,25 @@
   }
 }
 
+
+/*
+ * Contrast (WCAG 1.4.3). Material's stock teal (#009485) gives 3.76:1 with
+ * white text and as link text on white. These darker teals reach 4.5:1.
+ * The selectors match Material's own palette selectors so they take effect.
+ */
+[data-md-color-primary="teal"] {
+  --md-primary-fg-color: #0f766e;
+  --md-primary-fg-color--light: #14b8a6;
+  --md-primary-fg-color--dark: #115e59;
+}
+
+/* The header also holds partly transparent text (repository stats). */
+.md-header,
+.md-tabs {
+  background-color: #115e59;
+}
+
+/* Hover/focus accent on a white background. */
+[data-md-color-scheme="default"][data-md-color-accent="cyan"] {
+  --md-accent-fg-color: #0e7490;
+}

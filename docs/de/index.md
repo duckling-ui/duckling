@@ -2,7 +2,7 @@
 
 Eine moderne, benutzerfreundliche Web-Oberfläche für [Docling](https://github.com/docling-project/docling) (IBM) – eine leistungsstarke Bibliothek zur Dokumentkonvertierung.
 
-![Duckling Screenshot](/assets/screenshots/ui/main-german.png)
+![Duckling Screenshot](/assets/screenshots/ui/main-german.png#only-dark) ![Duckling Screenshot](/assets/screenshots/ui/main-german-light.png#only-light)
 
 ## Überblick
 

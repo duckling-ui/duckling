@@ -38,7 +38,8 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:5001',
+        // Override to point the dev server at a backend on another port.
+        target: process.env.DUCKLING_API_PROXY_TARGET ?? 'http://localhost:5001',
         changeOrigin: true,
       },
     },

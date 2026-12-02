@@ -27,6 +27,12 @@ Session conversion settings (OCR, pipeline kind, chunking, etc.) remain in the d
 | `DUCKLING_RAY_ADDRESS` | *(empty)* | Ray cluster address when using Ray mode |
 | `DUCKLING_ENABLE_REMOTE_SERVICES` | `false` | Allow remote service integrations (server flag) |
 | `DUCKLING_ALLOW_CUSTOM_VLM_CONFIG` | `false` | Allow `pipeline.vlm_custom_config` dict in conversion settings |
+| `DUCKLING_RATELIMIT_ENABLED` | `true` | Per-client API rate limiting (see [Security](security.md#rate-limiting)) |
+| `DUCKLING_RATELIMIT_DEFAULT` | `600 per minute` | Limit for most `/api` endpoints |
+| `DUCKLING_RATELIMIT_CONVERT` | `30 per minute` | Limit for endpoints that start conversions |
+| `DUCKLING_RATELIMIT_HEAVY` | `5 per minute` | Limit for installs, model downloads, docs builds and bulk deletes |
+| `DUCKLING_RATELIMIT_STORAGE_URI` | `memory://` | Counter storage; use `redis://…` to share across workers |
+| `DUCKLING_TRUSTED_PROXIES` | `0` | Reverse proxies whose `X-Forwarded-For` entry is trusted for the client address |
 
 Frontend clients can send the API key via build-time env `VITE_API_KEY`; the UI adds `X-Api-Key` on every request when set.
 

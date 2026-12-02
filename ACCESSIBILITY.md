@@ -125,6 +125,8 @@ Partial-support notes:
 ## Known limitations
 <!-- Describe known barriers in terms of the affected user experience, such as "videos do not have captions," rather than standards codes. Include available workarounds or equivalent access and link to tracked issues. If no limitations are currently documented, describe what has been tested instead of claiming that no barriers exist. -->
 
+  - The web app was audited against WCAG 2.1 A/AA in both the light and dark themes on 2026-12-01 using automated tools and keyboard checks. It has not yet been tested with screen readers. Findings, fixes and remaining issues are in [ACCESSIBILITY_AUDIT.md](ACCESSIBILITY_AUDIT.md).
+  - The documentation shown inside the app does not follow the app's light/dark toggle, and the statistics chart has no text alternative for its data points.
   - Some older articles may not yet meet every guideline (for example, missing alternative text or non-descriptive link text). We are working through these as we update content.
   - Embedded third-party content (videos, external images) may not always include captions or transcripts.
   

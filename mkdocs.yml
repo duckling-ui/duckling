@@ -20,6 +20,11 @@ validation:
   nav:
     not_found: warn
     omitted_files: ignore
+  links:
+    # Docs use root-absolute links (/assets/...). Emit them as relative URLs so
+    # they also resolve when the site is served under a sub-path, as it is in
+    # the app's documentation panel (/api/docs/site/<lang>/).
+    absolute_links: relative_to_docs
 
 # Theme Configuration
 theme:
@@ -310,7 +315,7 @@ nav:
 extra:
   version:
     provider: mike
-    default: 0.1.1
+    default: 0.2.0
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/duckling-ui/duckling

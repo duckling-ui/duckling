@@ -2,7 +2,7 @@
 
 A modern, user-friendly graphical interface for [Docling](https://github.com/docling-project/docling) - the powerful document conversion library by IBM.
 
-![Duckling Screenshot](/assets/screenshots/ui/main-english.png)
+![Duckling Screenshot](/assets/screenshots/ui/main-english.png#only-dark) ![Duckling Screenshot](/assets/screenshots/ui/main-english-light.png#only-light)
 
 ## Overview
 

@@ -10,7 +10,8 @@
     "name": "Duckling",
     "tagline": "Conversión de documentos",
     "poweredBy": "Impulsado por",
-    "doclingLinkAria": "Docling — biblioteca de conversión de documentos de código abierto en GitHub (se abre en una pestaña nueva)"
+    "doclingLinkAria": "Docling — biblioteca de conversión de documentos de código abierto en GitHub (se abre en una pestaña nueva)",
+    "skipToContent": "Saltar al contenido principal"
   },
   "actions": {
     "documentation": "Documentación",
@@ -64,7 +65,6 @@
     "notBuiltYet": "La documentación aún no se ha generado.",
     "fullAt": "Documentación completa en",
     "openDocsSiteLink": "Abrir sitio completo de documentación en pestaña nueva",
-    "openDocsSiteAria": "Abrir el sitio de documentación generado en una pestaña nueva del navegador",
     "expandAllNav": "Expandir todas las secciones de documentación",
     "collapseAllNav": "Contraer todas las secciones de documentación"
   },
@@ -318,7 +318,13 @@
     "clearConfirm": "¿Seguro que quieres borrar todo el historial?",
     "loadEntry": "Cargar esta conversión",
     "deleteEntry": "Eliminar del historial",
-    "scrollRegion": "Lista del historial de conversiones"
+    "scrollRegion": "Lista del historial de conversiones",
+    "status": {
+      "pending": "Pendiente",
+      "processing": "Procesando",
+      "failed": "Fallida",
+      "completed": "Completada"
+    }
   },
   "statsPanel": {
     "title": "Estadísticas",
@@ -429,7 +435,9 @@
       "description": "Procesar solo un subconjunto de páginas (inicio/fin, basado en 1)",
       "startPlaceholder": "Página inicial",
       "endPlaceholder": "Página final"
-    }
+    },
+    "folderInputLabel": "Elegir una carpeta para subir",
+    "filesInputLabel": "Elegir archivos para subir"
   },
   "export": {
     "completeTitle": "¡Conversión completa!",
@@ -528,5 +536,26 @@
     "stepStatusComplete": "Completo",
     "stepStatusActive": "En curso",
     "stepStatusPending": "Pendiente"
+  },
+  "theme": {
+    "switchToLight": "Cambiar al tema claro",
+    "switchToDark": "Cambiar al tema oscuro"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "description": "Los atajos funcionan cuando no está escribiendo en un campo y no hay ningún panel abierto.",
+    "enable": "Activar atajos de teclado",
+    "columnKey": "Tecla",
+    "columnAction": "Acción",
+    "showHelp": "Mostrar atajos de teclado",
+    "openSettings": "Abrir configuración",
+    "openHistory": "Abrir historial",
+    "openStats": "Abrir estadísticas",
+    "openDocs": "Abrir documentación",
+    "toggleTheme": "Cambiar entre tema claro y oscuro",
+    "focusUpload": "Ir a la carga de archivos",
+    "focusUrls": "Ir a la entrada de URL",
+    "newConversion": "Iniciar una nueva conversión",
+    "closePanel": "Cerrar el panel o diálogo abierto"
   }
 }

@@ -44,7 +44,9 @@ def is_placeholder(path: Path) -> bool:
     if path.suffix.lower() == ".svg":
         text = path.read_text(encoding="utf-8", errors="ignore")
         return any(marker in text for marker in PLACEHOLDER_MARKERS)
-    if path.suffix.lower() == ".png" and path.stat().st_size < 4096:
+    # Stub PNGs are a few hundred bytes; real captures of small controls
+    # (e.g. the preview toggle) are 3-4 KB and must not be treated as stubs.
+    if path.suffix.lower() == ".png" and path.stat().st_size < 1024:
         return True
     return False
 
@@ -56,10 +58,54 @@ def iter_doc_image_refs():
         if any(str(md).startswith(str(prefix)) for prefix in SKIP_PREFIXES):
             continue
         for match in IMG_RE.finditer(md.read_text(encoding="utf-8")):
-            ref = match.group(1).strip().split()[0]
+            raw = match.group(1).strip().split()[0]
+            # `#only-dark` / `#only-light` select the image for the reader's colour scheme.
+            ref = raw.split("#")[0]
             if "screenshots" not in ref and not ref.endswith("arch.png"):
                 continue
             yield md, ref, doc_locale(md)
+
+
+# `-light` theme marker at the end of a file stem, before an optional locale
+# suffix. Anchored so names such as `images-lightbox` are not mistaken for it.
+LIGHT_STEM_RE = re.compile(r"-light(-(?:de|fr|es))?$")
+THEMED_RE = re.compile(r"!\[[^\]]*\]\(([^)#\s]+)#only-(dark|light)\)")
+
+
+def test_themed_screenshots_come_in_dark_and_light_pairs():
+    """Every `#only-dark` screenshot is followed by its `#only-light` counterpart."""
+    problems = []
+    for md in sorted(DOCS.rglob("*.md")):
+        if md in SKIP_DOCS or any(str(md).startswith(str(prefix)) for prefix in SKIP_PREFIXES):
+            continue
+        refs = THEMED_RE.findall(md.read_text(encoding="utf-8"))
+        darks = [ref for ref, theme in refs if theme == "dark"]
+        lights = [ref for ref, theme in refs if theme == "light"]
+        if len(darks) != len(lights):
+            problems.append(f"{md.relative_to(PROJECT_ROOT)}: {len(darks)} dark vs {len(lights)} light")
+            continue
+        for dark, light in zip(darks, lights):
+            dark_stem, light_stem = Path(dark).stem, Path(light).stem
+            if LIGHT_STEM_RE.search(dark_stem) or not LIGHT_STEM_RE.search(light_stem):
+                problems.append(f"{md.relative_to(PROJECT_ROOT)}: {dark} / {light}")
+            elif LIGHT_STEM_RE.sub(lambda m: m.group(1) or "", light_stem) != dark_stem:
+                problems.append(f"{md.relative_to(PROJECT_ROOT)}: {dark} is paired with {light}")
+    assert not problems, "Unpaired themed screenshots:\n" + "\n".join(problems)
+
+
+def test_app_screenshots_are_shown_in_both_themes():
+    """App screenshots must not be dark-only: readers using the light docs theme get a light image."""
+    unthemed = []
+    for md in sorted(DOCS.rglob("*.md")):
+        if md in SKIP_DOCS or any(str(md).startswith(str(prefix)) for prefix in SKIP_PREFIXES):
+            continue
+        for match in IMG_RE.finditer(md.read_text(encoding="utf-8")):
+            raw = match.group(1).strip().split()[0]
+            if "/assets/screenshots/" not in raw or not raw.split("#")[0].endswith(".png"):
+                continue
+            if "#only-dark" not in raw and "#only-light" not in raw:
+                unthemed.append(f"{md.relative_to(PROJECT_ROOT)} -> {raw}")
+    assert not unthemed, "Screenshots without a light/dark pair:\n" + "\n".join(unthemed)
 
 
 def test_all_documentation_screenshot_references_exist():

@@ -11,7 +11,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 ASSETS = DOCS / "assets" / "screenshots"
 LOCALES = ("de", "fr", "es")
-IMG_RE = re.compile(r"(!\[[^\]]*\]\()([^)]+)(\))")
+# Image, with an optional attribute list such as `{ loading=lazy }`.
+IMG_RE = re.compile(r"(!\[[^\]]*\]\()([^)]+)(\))(\{[^}]*\})?")
+# The light-theme half of a pair written by this script (removed and regenerated on each run).
+LIGHT_HALF_RE = re.compile(r"[ \t]*!\[[^\]]*\]\([^)]*#only-light\)(?:\{[^}]*\})?")
+DARK_FRAGMENT = "#only-dark"
+LIGHT_FRAGMENT = "#only-light"
 PLACEHOLDER_MARKERS = ("Screenshot Placeholder", "Replace with actual screenshot")
 SKIP_DOCS = {DOCS / "assets/screenshots/SCREENSHOT_GUIDE.md"}
 SKIP_PREFIXES = (DOCS / "docling", DOCS / "images")
@@ -38,7 +43,9 @@ def is_placeholder(path: Path) -> bool:
     if path.suffix.lower() == ".svg":
         text = path.read_text(encoding="utf-8", errors="ignore")
         return any(marker in text for marker in PLACEHOLDER_MARKERS)
-    if path.suffix.lower() == ".png" and path.stat().st_size < 4096:
+    # Stub PNGs are a few hundred bytes; real captures of small controls
+    # (e.g. the preview toggle) are 3-4 KB and must not be treated as stubs.
+    if path.suffix.lower() == ".png" and path.stat().st_size < 1024:
         return True
     return False
 
@@ -66,6 +73,30 @@ def localized_asset(asset_ref: str, locale: str) -> str:
     return asset_ref
 
 
+def light_asset(asset_ref: str) -> str | None:
+    """
+    Return the light-theme counterpart of a dark screenshot, if it exists.
+
+    Dark screenshots keep the base name; light ones carry `-light` before the
+    locale suffix: `settings-ocr.png` -> `settings-ocr-light.png`,
+    `settings-ocr-de.png` -> `settings-ocr-light-de.png`.
+    """
+    if not asset_ref.startswith("/assets/screenshots/") or not asset_ref.endswith(".png"):
+        return None
+    rel = Path(asset_ref[len("/assets/screenshots/") :])
+    stem = rel.stem
+    for locale in LOCALES:
+        if stem.endswith(f"-{locale}"):
+            light_stem = f"{stem[: -len(locale) - 1]}-light-{locale}"
+            break
+    else:
+        light_stem = f"{stem}-light"
+    light = rel.with_name(f"{light_stem}{rel.suffix}")
+    if (ASSETS / light).exists() and not is_placeholder(ASSETS / light):
+        return f"/assets/screenshots/{light.as_posix()}"
+    return None
+
+
 def prefer_png(asset_ref: str, locale: str) -> str:
     asset_ref = localized_asset(asset_ref, locale)
     if not asset_ref.endswith(".svg"):
@@ -85,6 +116,7 @@ def normalize_doc(path: Path) -> bool:
     def repl(match: re.Match[str]) -> str:
         nonlocal changed
         prefix, ref, suffix = match.group(1), match.group(2).strip().split()[0], match.group(3)
+        attrs = match.group(4) or ""
         if "screenshots" not in ref and not ref.endswith("arch.png"):
             return match.group(0)
 
@@ -94,11 +126,22 @@ def normalize_doc(path: Path) -> bool:
         new_ref = prefer_png(new_ref, locale)
         new_ref = localized_asset(new_ref, locale)
 
+        # Pair the dark screenshot with its light counterpart. MkDocs Material
+        # shows whichever matches the reader's colour scheme.
+        light_ref = light_asset(new_ref)
+        if light_ref:
+            return (
+                f"{prefix}{new_ref}{DARK_FRAGMENT}{suffix}{attrs} "
+                f"{prefix}{light_ref}{LIGHT_FRAGMENT}{suffix}{attrs}"
+            )
+
         if new_ref != ref:
             changed = True
-        return f"{prefix}{new_ref}{suffix}"
+        return f"{prefix}{new_ref}{suffix}{attrs}"
 
-    updated = IMG_RE.sub(repl, original)
+    # Drop light halves from a previous run so pairs are rebuilt, not duplicated.
+    without_light = LIGHT_HALF_RE.sub("", original)
+    updated = IMG_RE.sub(repl, without_light)
     if updated != original:
         path.write_text(updated, encoding="utf-8")
         return True

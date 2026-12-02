@@ -29,6 +29,7 @@ from werkzeug.exceptions import BadRequest, NotFound
 from services.history import history_service
 from services.file_manager import file_manager
 from services.converter import converter_service
+from rate_limit import convert_limit, heavy_limit, limiter
 
 history_bp = Blueprint("history", __name__)
 
@@ -138,6 +139,7 @@ def delete_history_entry(job_id: str):
 
 
 @history_bp.route("/history", methods=["DELETE"])
+@limiter.limit(heavy_limit)
 def clear_history():
     """
     Clear all history entries.
@@ -215,6 +217,7 @@ def search_history():
 
 
 @history_bp.route("/history/cleanup", methods=["POST"])
+@limiter.limit(heavy_limit)
 def cleanup_old_history():
     """
     Clean up old history entries and files.
@@ -253,6 +256,7 @@ def cleanup_old_history():
 
 
 @history_bp.route("/history/reconcile", methods=["POST"])
+@limiter.limit(heavy_limit)
 def reconcile_history():
     """
     Reconcile history database with on-disk output files.
@@ -522,6 +526,7 @@ def load_history_document(job_id: str):
     })
 
 @history_bp.route("/history/<job_id>/generate-chunks", methods=["POST"])
+@limiter.limit(convert_limit)
 def generate_chunks(job_id: str):
     """
     Generate RAG chunks for a completed document on demand.

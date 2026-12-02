@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-**Latest release:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
+**Latest release:** [0.2.0](https://github.com/duckling-ui/duckling/releases/tag/v0.2.0) (2026-12-02)
 
 ## [Unreleased]
 
@@ -14,11 +14,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - User authentication
 - Cloud storage integration
 - Conversion templates
-- API rate limiting
 - WebSocket for real-time updates
-- Dark/light theme toggle
-- Keyboard shortcuts
-- Accessibility improvements (WCAG 2.1)
+
+## [0.2.0] - 2026-12-02
+
+Security hardening and API rate limiting, a light theme, keyboard shortcuts, and a WCAG 2.1 A/AA accessibility pass, with documentation screenshots refreshed in both themes and all four languages.
+
+### Added
+
+- Light theme and a header toggle to switch between light and dark. The choice is remembered; until you choose, Duckling follows the operating system setting.
+- Keyboard shortcuts for the main actions, with a help dialog (press `?` or use the keyboard button in the header) and a switch to turn them off.
+
+### Accessibility
+
+- WCAG 2.1 A/AA audit of the app in both themes (axe-core plus contrast, reflow and keyboard checks), with the findings fixed: form-control and focus-ring contrast, labels for the file inputs, accessible names that match visible text, status shown in words as well as colour, announcements for conversion completion and errors, a skip link, reduced-motion support, and a header and upload area that reflow at 320 px.
+- Documentation site: header, link and table-header colours darkened to meet 4.5:1.
+- Documentation panel: the embedded docs now follow the app's light/dark theme, Escape closes the panel when focus is inside the docs, and screenshots load (they were broken images in the panel because of root-absolute paths).
+
+### Security
+
+- API rate limiting: per-client limits on all `/api` endpoints, with tighter limits for starting conversions and for installs, model downloads, docs builds and bulk deletes. Limited requests get `429` with `Retry-After`. See [Rate Limiting](deployment/security.md#rate-limiting).
+- SSRF protection for URL conversion rewritten: redirects are validated hop by hop, connections are pinned to the validated address, and IPv4-mapped IPv6, CGNAT, NAT64 and other non-public ranges are blocked.
+- Docker Compose now binds the backend and frontend to `127.0.0.1` by default; set `DUCKLING_BIND_ADDRESS=0.0.0.0` to expose them. Redis is no longer published on the host.
+- State-changing API requests from other origins are rejected with 403.
+- `api_key` set in `DUCKLING_CONFIG_FILE` is now enforced (previously only `DUCKLING_API_KEY` was), and the key is compared in constant time.
+- Rendered Markdown preview is sanitised with DOMPurify; the HTML preview iframe is fully sandboxed.
+- `DEBUG` now defaults to off. Set `DEBUG=true` for local development; the debugger is never served on a non-loopback host.
+- Placeholder `SECRET_KEY` values are no longer accepted. Without a real key the backend generates one and stores it in `.secret_key` in the data folder.
+- Deleting a conversion no longer deletes deduplicated content shared with other conversions.
+- `POST /api/history/cleanup` rejects `days` / `max_age_hours` below 1.
+- Batch endpoints accept at most 50 items per request (`DUCKLING_MAX_BATCH_ITEMS`).
 
 ## [0.1.1] - 2026-12-01
 
@@ -415,7 +440,8 @@ First minor release after 0.0.x: docling-serve parity for conversion, chunking, 
 - Maximum file size limits
 - Secure filename handling
 
-[Unreleased]: https://github.com/duckling-ui/duckling/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/duckling-ui/duckling/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/duckling-ui/duckling/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/duckling-ui/duckling/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/duckling-ui/duckling/compare/v0.0.14...v0.1.0
 [0.0.14]: https://github.com/duckling-ui/duckling/compare/v0.0.13...v0.0.14

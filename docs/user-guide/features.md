@@ -33,7 +33,7 @@ Enable chunking in **Settings → Chunking** or export RAG chunks from the expor
 Simply drag files onto the drop zone for instant upload. The interface validates file types and shows upload progress.
 
 <figure markdown="span">
-  ![Dropzone Empty](/assets/screenshots/ui/dropzone-empty.png){ loading=lazy }
+  ![Dropzone Empty](/assets/screenshots/ui/dropzone-empty.png#only-dark){ loading=lazy } ![Dropzone Empty](/assets/screenshots/ui/dropzone-empty-light.png#only-light){ loading=lazy }
   <figcaption>The dropzone ready to receive files</figcaption>
 </figure>
 
@@ -115,7 +115,7 @@ Duckling can automatically install OCR backends when you select them:
 4. Click to automatically install via pip
 
 <figure markdown="span">
-  ![OCR Settings](/assets/screenshots/settings/settings-ocr.png){ loading=lazy }
+  ![OCR Settings](/assets/screenshots/settings/settings-ocr.png#only-dark){ loading=lazy } ![OCR Settings](/assets/screenshots/settings/settings-ocr-light.png#only-light){ loading=lazy }
   <figcaption>OCR settings with backend selection</figcaption>
 </figure>
 
@@ -127,7 +127,7 @@ Duckling can automatically install OCR backends when you select them:
       - Windows: Download from [GitHub releases](https://github.com/UB-Mannheim/tesseract/wiki)
 
 <figure markdown="span">
-  ![Tesseract Install Notice](/assets/screenshots/settings/settings-ocr-install.png){ loading=lazy }
+  ![Tesseract Install Notice](/assets/screenshots/settings/settings-ocr-install.png#only-dark){ loading=lazy } ![Tesseract Install Notice](/assets/screenshots/settings/settings-ocr-install-light.png#only-light){ loading=lazy }
   <figcaption>Tesseract requires manual system installation</figcaption>
 </figure>
 
@@ -206,12 +206,12 @@ After conversion, extracted images are displayed in a visual gallery:
 - **Download**: Download individual images directly from the gallery or lightbox
 
 <figure markdown="span">
-  ![Image Gallery](/assets/screenshots/features/images-gallery.png){ loading=lazy }
+  ![Image Gallery](/assets/screenshots/features/images-gallery.png#only-dark){ loading=lazy } ![Image Gallery](/assets/screenshots/features/images-gallery-light.png#only-light){ loading=lazy }
   <figcaption>Extracted images displayed as thumbnails</figcaption>
 </figure>
 
 <figure markdown="span">
-  ![Image Lightbox](/assets/screenshots/features/images-lightbox.png){ loading=lazy }
+  ![Image Lightbox](/assets/screenshots/features/images-lightbox.png#only-dark){ loading=lazy } ![Image Lightbox](/assets/screenshots/features/images-lightbox-light.png#only-light){ loading=lazy }
   <figcaption>Full-size image view with navigation</figcaption>
 </figure>
 
@@ -241,7 +241,7 @@ Enable enrichments in the **Settings** panel under **Document Enrichment**:
 4. Settings are saved automatically
 
 <figure markdown="span">
-  ![Enrichment Settings](/assets/screenshots/settings/settings-enrichment.png){ loading=lazy }
+  ![Enrichment Settings](/assets/screenshots/settings/settings-enrichment.png#only-dark){ loading=lazy } ![Enrichment Settings](/assets/screenshots/settings/settings-enrichment-light.png#only-light){ loading=lazy }
   <figcaption>Document Enrichment settings panel</figcaption>
 </figure>
 
@@ -249,7 +249,7 @@ Enable enrichments in the **Settings** panel under **Document Enrichment**:
     Enrichment features, especially **Picture Description** and **Formula Enrichment**, can significantly increase processing time as they require additional AI model inference. A warning is displayed when these features are enabled.
 
 <figure markdown="span">
-  ![Enrichment Warning](/assets/screenshots/settings/settings-enrichment-warning.png){ loading=lazy }
+  ![Enrichment Warning](/assets/screenshots/settings/settings-enrichment-warning.png#only-dark){ loading=lazy } ![Enrichment Warning](/assets/screenshots/settings/settings-enrichment-warning-light.png#only-light){ loading=lazy }
   <figcaption>Warning displayed when slow features are enabled</figcaption>
 </figure>
 
@@ -361,7 +361,7 @@ Generate document chunks optimized for Retrieval-Augmented Generation.
 | **RAG Chunks** | `.chunks.json` | Chunks for RAG applications |
 
 <figure markdown="span">
-  ![Export Formats](/assets/screenshots/export/export-formats.png){ loading=lazy }
+  ![Export Formats](/assets/screenshots/export/export-formats.png#only-dark){ loading=lazy } ![Export Formats](/assets/screenshots/export/export-formats-light.png#only-light){ loading=lazy }
   <figcaption>Available export formats with selection</figcaption>
 </figure>
 
@@ -380,7 +380,7 @@ The export panel shows a live preview of your converted content that updates as 
 For HTML and Markdown formats, toggle between rendered and raw views:
 
 <figure markdown="span">
-  ![Preview Toggle](/assets/screenshots/export/preview-toggle.png){ loading=lazy }
+  ![Preview Toggle](/assets/screenshots/export/preview-toggle.png#only-dark){ loading=lazy } ![Preview Toggle](/assets/screenshots/export/preview-toggle-light.png#only-light){ loading=lazy }
   <figcaption>Toggle between Rendered and Raw preview modes</figcaption>
 </figure>
 
@@ -390,7 +390,7 @@ For HTML and Markdown formats, toggle between rendered and raw views:
     - **Markdown**: Renders headers, bold/italic text, code blocks, and links
     - Best for reviewing the final visual appearance
 
-    ![Markdown Rendered](/assets/screenshots/export/preview-markdown-rendered.png){ loading=lazy }
+    ![Markdown Rendered](/assets/screenshots/export/preview-markdown-rendered.png#only-dark){ loading=lazy } ![Markdown Rendered](/assets/screenshots/export/preview-markdown-rendered-light.png#only-light){ loading=lazy }
 
 === "Raw Mode"
 
@@ -399,7 +399,7 @@ For HTML and Markdown formats, toggle between rendered and raw views:
     - Markdown: View markdown syntax (# headers, **bold**, etc.)
     - Useful for copying content or debugging formatting issues
 
-    ![Markdown Raw](/assets/screenshots/export/preview-markdown-raw.png){ loading=lazy }
+    ![Markdown Raw](/assets/screenshots/export/preview-markdown-raw.png#only-dark){ loading=lazy } ![Markdown Raw](/assets/screenshots/export/preview-markdown-raw-light.png#only-light){ loading=lazy }
 
 #### Other Formats
 
@@ -408,7 +408,7 @@ For HTML and Markdown formats, toggle between rendered and raw views:
 - **DocTags/DocLang/Tokens**: Raw format display
 
 <figure markdown="span">
-  ![JSON Preview](/assets/screenshots/export/preview-json.png){ loading=lazy }
+  ![JSON Preview](/assets/screenshots/export/preview-json.png#only-dark){ loading=lazy } ![JSON Preview](/assets/screenshots/export/preview-json-light.png#only-light){ loading=lazy }
   <figcaption>Pretty-printed JSON output</figcaption>
 </figure>
 
@@ -462,3 +462,31 @@ A dedicated slide-in panel for full conversion analytics. Open via the **Statist
 - **Pages/sec over time**: Chart showing throughput over conversion history
 - **Performance by config**: Pages/sec and conversion time by hardware, OCR backend, and image classifier
 
+---
+
+## Appearance and Keyboard Shortcuts
+
+### Light and Dark Theme
+
+Use the sun/moon button in the header to switch between the light and dark themes. Your choice is saved in the browser. Until you choose, Duckling follows your operating system's light/dark setting.
+
+### Keyboard Shortcuts
+
+![Keyboard Shortcuts](/assets/screenshots/ui/shortcuts-dialog.png#only-dark){ loading=lazy } ![Keyboard Shortcuts](/assets/screenshots/ui/shortcuts-dialog-light.png#only-light){ loading=lazy }
+
+Press `?` or use the keyboard button in the header to see the list. Shortcuts work when you are not typing in a field and no panel is open.
+
+| Key | Action |
+|-----|--------|
+| `?` | Show keyboard shortcuts |
+| `S` | Open settings |
+| `H` | Open history |
+| `T` | Open statistics |
+| `D` | Open documentation |
+| `M` | Switch between light and dark theme |
+| `U` | Go to file upload |
+| `L` | Go to URL input |
+| `N` | Start a new conversion (after a conversion finishes or fails) |
+| `Esc` | Close the open panel or dialog |
+
+Single-key shortcuts can be turned off with the switch in the shortcuts dialog; `?` keeps working so you can turn them back on.

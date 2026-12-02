@@ -2,7 +2,7 @@
 
 Une interface Web moderne et conviviale pour [Docling](https://github.com/docling-project/docling) (IBM), la puissante bibliothèque de conversion de documents.
 
-![Capture d'écran Duckling](/assets/screenshots/ui/main-french.png)
+![Capture d'écran Duckling](/assets/screenshots/ui/main-french.png#only-dark) ![Capture d'écran Duckling](/assets/screenshots/ui/main-french-light.png#only-light)
 
 ## Aperçu
 

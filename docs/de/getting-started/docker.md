@@ -177,6 +177,12 @@ VERSION=latest
     python -c "import secrets; print(secrets.token_hex(32))"
     ```
 
+!!! note "Generierter Sitzungsschlüssel"
+    Ist `SECRET_KEY` nicht gesetzt, erzeugt das Backend beim ersten Start einen zufälligen Schlüssel und speichert ihn in `.secret_key` im Daten-Volume. Bekannte Platzhalterwerte werden abgelehnt.
+
+!!! note "Erreichbarkeit im Netzwerk"
+    Die Compose-Dateien veröffentlichen Frontend (`3000`) und Backend (`5001`) nur auf `127.0.0.1`. Duckling ist damit vom Docker-Host aus erreichbar, nicht aber von anderen Rechnern. Um es im Netzwerk bereitzustellen, setzen Sie `DUCKLING_BIND_ADDRESS=0.0.0.0` in `.env` und setzen Sie zuvor `DUCKLING_API_KEY` oder betreiben Sie Duckling hinter einem authentifizierenden Reverse-Proxy: Die API hat keine Benutzeranmeldung. Anfragen werden pro Client begrenzt; siehe [Ratenbegrenzung](../deployment/security.md#ratenbegrenzung).
+
 ## Container verwalten
 
 ### Status anzeigen

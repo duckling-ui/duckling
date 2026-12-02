@@ -25,6 +25,59 @@
 {% extends "base.html" %}
 
 {% block extrahead %}
+<script>
+  // When shown inside Duckling's documentation panel, follow the app's
+  // light/dark theme. This runs before Material applies its saved palette, so
+  // there is no flash and the docs' own toggle stays in sync.
+  (function () {
+    if (window.parent === window) return;
+    var schemes = { dark: ["slate", 0], light: ["default", 1] };
+    function appTheme() {
+      try {
+        return (
+          window.parent.document.documentElement.getAttribute("data-theme") ||
+          window.localStorage.getItem("duckling.theme")
+        );
+      } catch (e) {
+        return null; // cross-origin embed: not the Duckling app
+      }
+    }
+    function sync(apply) {
+      var entry = schemes[appTheme()];
+      if (!entry) return;
+      try {
+        window.localStorage.setItem(
+          __md_scope.pathname + ".__palette",
+          JSON.stringify({
+            index: entry[1],
+            color: { media: "", scheme: entry[0], primary: "teal", accent: "cyan" },
+          })
+        );
+      } catch (e) {
+        /* storage unavailable */
+      }
+      if (apply && document.body) {
+        document.body.setAttribute("data-md-color-scheme", entry[0]);
+      }
+    }
+    sync(false);
+    window.addEventListener("storage", function (event) {
+      if (event.key === "duckling.theme") sync(true);
+    });
+    // Key presses inside this frame never reach the app, so pass Escape on to
+    // let it close the panel (unless Escape is closing the docs search).
+    window.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      var search = document.querySelector("[data-md-toggle=search]");
+      if (search && search.checked) return;
+      try {
+        window.parent.postMessage({ type: "duckling-docs:escape" }, window.location.origin);
+      } catch (e) {
+        /* not embedded in the app */
+      }
+    });
+  })();
+</script>
 <link rel="apple-touch-icon" href="{{ config.theme.favicon | url }}">
 <link rel="apple-touch-icon-precomposed" href="{{ config.theme.favicon | url }}">
 <!-- Default Statcounter code for Duckling
