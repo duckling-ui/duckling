@@ -60,7 +60,7 @@ Wählen Sie Ihre bevorzugte Methode:
 Öffnen Sie `http://localhost:3000` im Browser.
 
 <figure markdown="span">
-  ![Duckling-Oberfläche](/assets/screenshots/ui/main-german.png){ loading=lazy }
+  ![Duckling-Oberfläche](/assets/screenshots/ui/main-german.png#only-dark){ loading=lazy } ![Duckling-Oberfläche](/assets/screenshots/ui/main-german-light.png#only-light){ loading=lazy }
   <figcaption>Die Hauptoberfläche von Duckling</figcaption>
 </figure>
 
@@ -77,7 +77,7 @@ Der Konvertierungsfortschritt wird in Echtzeit angezeigt.
 Nach Abschluss wählen Sie Ihr Exportformat:
 
 <figure markdown="span">
-  ![Konvertierung abgeschlossen](/assets/screenshots/features/conversion-complete-de.png){ loading=lazy }
+  ![Konvertierung abgeschlossen](/assets/screenshots/features/conversion-complete-de.png#only-dark){ loading=lazy } ![Konvertierung abgeschlossen](/assets/screenshots/features/conversion-complete-light-de.png#only-light){ loading=lazy }
   <figcaption>Konvertierung abgeschlossen mit Exportoptionen</figcaption>
 </figure>
 

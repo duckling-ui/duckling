@@ -34,11 +34,13 @@ from urllib.parse import urlparse
 from pathlib import Path
 from flask import Flask, jsonify, send_from_directory, abort, request
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import get_config
 from logging_config import configure_logging
 from models.database import init_db
 from routes import convert_bp, settings_bp, history_bp
+from rate_limit import heavy_limit, init_rate_limiting, limiter
 
 logger = logging.getLogger(__name__)
 configure_logging()
@@ -192,10 +194,19 @@ def create_app(config_class=None):
         config_class = get_config()
     app.config.from_object(config_class)
 
+    # Behind a reverse proxy the peer address is the proxy; take the client
+    # address from X-Forwarded-For, but only from the configured number of
+    # trusted hops so clients cannot spoof it to dodge rate limits.
+    trusted_proxies = app.config.get("TRUSTED_PROXIES", 0)
+    if trusted_proxies:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=trusted_proxies)
+
+    init_rate_limiting(app)
+
     # Enable CORS for frontend communication
     CORS(app, resources={
         r"/api/*": {
-            "origins": getattr(config_class, "CORS_ORIGINS", ["http://localhost:3000", "http://localhost:5173"]),
+            "origins": getattr(config_class, "CORS_ORIGINS", ["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000", "http://127.0.0.1:5173"]),
             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             "allow_headers": ["Content-Type", "Authorization", "X-Api-Key"]
         }
@@ -267,6 +278,7 @@ def create_app(config_class=None):
 
     # Health check endpoint
     @app.route("/api/health")
+    @limiter.exempt
     def health_check():
         """Health check endpoint."""
         return jsonify({
@@ -637,6 +649,7 @@ def create_app(config_class=None):
         })
 
     @app.route("/api/docs/build", methods=["POST"])
+    @limiter.limit(heavy_limit)
     def build_docs_endpoint():
         """Manually trigger a documentation build."""
         success = build_docs()
@@ -653,6 +666,7 @@ def create_app(config_class=None):
 
     @app.route("/api/docs/site/")
     @app.route("/api/docs/site/<path:path>")
+    @limiter.exempt
     def serve_docs_site(path=""):
         """Serve the MkDocs built site."""
         site_exists = SITE_DIR.exists() and (SITE_DIR / "index.html").exists()

@@ -43,6 +43,7 @@ from config import (
     SERVER_CONFIG,
 )
 from models.database import UserSettings, get_db_session
+from rate_limit import convert_limit, heavy_limit, limiter
 
 settings_bp = Blueprint("settings", __name__)
 
@@ -657,6 +658,7 @@ def check_ocr_backend(backend_id: str):
 
 
 @settings_bp.route("/settings/ocr/backends/<backend_id>/install", methods=["POST"])
+@limiter.limit(heavy_limit)
 def install_ocr_backend_endpoint(backend_id: str):
     """Install an OCR backend package."""
     if backend_id not in [b["id"] for b in OCR_BACKENDS]:
@@ -738,6 +740,7 @@ def get_ocr_settings():
 
 
 @settings_bp.route("/settings/ocr", methods=["PUT"])
+@limiter.limit(convert_limit)
 def update_ocr_settings():
     """Update OCR-specific settings."""
     if not request.is_json:
@@ -1367,6 +1370,7 @@ def get_enrichment_model_status(model_id: str):
 
 
 @settings_bp.route("/settings/enrichment/models/<model_id>/download", methods=["POST"])
+@limiter.limit(heavy_limit)
 def download_enrichment_model_endpoint(model_id: str):
     """Trigger download of an enrichment model."""
     if model_id not in ENRICHMENT_MODELS:

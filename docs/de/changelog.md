@@ -5,7 +5,7 @@ Alle bemerkenswerten Änderungen an diesem Projekt werden in dieser Datei dokume
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 und dieses Projekt folgt der [Semantischen Versionierung](https://semver.org/spec/v2.0.0.html).
 
-**Neueste Version:** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
+**Neueste Version:** [0.2.0](https://github.com/duckling-ui/duckling/releases/tag/v0.2.0) (2026-12-02)
 
 ## [Unveröffentlicht]
 
@@ -14,11 +14,36 @@ und dieses Projekt folgt der [Semantischen Versionierung](https://semver.org/spe
 - Benutzerauthentifizierung
 - Cloud-Speicher-Integration
 - Konvertierungsvorlagen
-- API-Ratenbegrenzung
 - WebSocket für Echtzeit-Updates
-- Dunkel-/Hell-Theme-Umschalter
-- Tastaturkürzel
-- Barrierefreiheitsverbesserungen (WCAG 2.1)
+
+## [0.2.0] - 2026-12-02
+
+Sicherheitshärtung und API-Ratenbegrenzung, ein helles Design, Tastenkürzel und eine Überarbeitung der Barrierefreiheit nach WCAG 2.1 A/AA; die Screenshots der Dokumentation wurden in beiden Designs und allen vier Sprachen erneuert.
+
+### Hinzugefügt
+
+- Helles Design und ein Umschalter in der Kopfzeile zum Wechsel zwischen hell und dunkel. Die Auswahl wird gespeichert; bis zur ersten Auswahl folgt Duckling der Einstellung des Betriebssystems.
+- Tastaturkürzel für die wichtigsten Aktionen, mit einem Hilfedialog (Taste `?` oder Tastatur-Schaltfläche in der Kopfzeile) und einem Schalter zum Deaktivieren.
+
+### Barrierefreiheit
+
+- WCAG-2.1-A/AA-Audit der Anwendung in beiden Designs (axe-core sowie Kontrast-, Reflow- und Tastaturprüfungen), Befunde behoben: Kontrast von Formularfeldern und Fokusring, Beschriftungen der Dateieingaben, zugängliche Namen passend zum sichtbaren Text, Status in Worten zusätzlich zur Farbe, Ansagen bei Abschluss und Fehlern einer Konvertierung, Sprunglink, Unterstützung für reduzierte Bewegung sowie Kopfzeile und Upload-Bereich, die bei 320 px umbrechen.
+- Dokumentationsseite: Farben von Kopfzeile, Links und Tabellenköpfen abgedunkelt, um 4,5:1 zu erreichen.
+- Dokumentationsbereich: Die eingebettete Dokumentation folgt jetzt dem hellen/dunklen Design der App, Escape schließt den Bereich auch dann, wenn der Fokus in der Dokumentation liegt, und Screenshots werden geladen (im Bereich waren sie wegen absoluter Pfade defekt).
+
+### Sicherheit
+
+- API-Ratenbegrenzung: Limits pro Client für alle `/api`-Endpunkte, mit strengeren Limits für das Starten von Konvertierungen sowie für Installationen, Modell-Downloads, Doku-Builds und Massenlöschungen. Begrenzte Anfragen erhalten `429` mit `Retry-After`. Siehe [Ratenbegrenzung](deployment/security.md#ratenbegrenzung).
+- SSRF-Schutz für die URL-Konvertierung neu geschrieben: Weiterleitungen werden Schritt für Schritt geprüft, Verbindungen an die geprüfte Adresse gebunden, und IPv4-gemapptes IPv6, CGNAT, NAT64 sowie andere nicht öffentliche Bereiche werden blockiert.
+- Docker Compose bindet Backend und Frontend standardmäßig an `127.0.0.1`; mit `DUCKLING_BIND_ADDRESS=0.0.0.0` werden sie im Netzwerk erreichbar. Redis wird nicht mehr auf dem Host veröffentlicht.
+- Zustandsändernde API-Anfragen von fremden Origins werden mit 403 abgelehnt.
+- Ein in `DUCKLING_CONFIG_FILE` gesetzter `api_key` wird jetzt durchgesetzt (zuvor nur `DUCKLING_API_KEY`); der Schlüssel wird in konstanter Zeit verglichen.
+- Die gerenderte Markdown-Vorschau wird mit DOMPurify bereinigt; das iframe der HTML-Vorschau ist vollständig in einer Sandbox.
+- `DEBUG` ist jetzt standardmäßig aus. Für die lokale Entwicklung `DEBUG=true` setzen; der Debugger wird nie auf einem Nicht-Loopback-Host bereitgestellt.
+- Platzhalterwerte für `SECRET_KEY` werden nicht mehr akzeptiert. Ohne echten Schlüssel erzeugt das Backend einen und speichert ihn in `.secret_key` im Datenordner.
+- Das Löschen einer Konvertierung löscht keine deduplizierten Inhalte mehr, die mit anderen Konvertierungen geteilt werden.
+- `POST /api/history/cleanup` lehnt `days` / `max_age_hours` unter 1 ab.
+- Batch-Endpunkte akzeptieren höchstens 50 Einträge pro Anfrage (`DUCKLING_MAX_BATCH_ITEMS`).
 
 ## [0.1.1] - 2026-12-01
 

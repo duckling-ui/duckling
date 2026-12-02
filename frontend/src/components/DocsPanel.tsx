@@ -194,6 +194,15 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
       if (event.origin !== window.location.origin) return;
 
       const data = event.data as unknown;
+      // Escape pressed while focus is inside the docs iframe
+      if (
+        data &&
+        typeof data === "object" &&
+        (data as { type?: unknown }).type === "duckling-docs:escape"
+      ) {
+        onClose();
+        return;
+      }
       if (
         !data ||
         typeof data !== "object" ||
@@ -222,7 +231,7 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
 
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [isOpen, docs, t]);
+  }, [isOpen, docs, t, onClose]);
 
   const handleDocSelect = (doc: DocFile) => {
     setSelectedDoc(doc.id);
@@ -547,11 +556,11 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
                         type="button"
                         onClick={handleBuildDocs}
                         disabled={building}
-                        className="px-4 py-2 bg-primary-500 hover:bg-primary-600 disabled:bg-primary-500/50 text-white rounded-lg transition-colors flex items-center gap-2 mx-auto"
+                        className="px-4 py-2 bg-primary-500 hover:bg-primary-600 disabled:bg-primary-500/50 text-ink rounded-lg transition-colors flex items-center gap-2 mx-auto"
                       >
                         {building ? (
                           <>
-                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            <div className="w-4 h-4 border-2 border-ink border-t-transparent rounded-full animate-spin" />
                             {t("docsPanel.building")}
                           </>
                         ) : (
@@ -607,7 +616,6 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary-400 hover:text-primary-300 underline underline-offset-2"
-                  aria-label={t("docsPanel.openDocsSiteAria")}
                 >
                   {t("docsPanel.openDocsSiteLink")}
                 </a>

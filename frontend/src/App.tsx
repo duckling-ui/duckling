@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import { useConversion } from "./hooks/useConversion";
@@ -34,10 +34,15 @@ import HistoryPanel from "./components/HistoryPanel";
 import StatsPanel from "./components/StatsPanel";
 import DocsPanel from "./components/DocsPanel";
 import { ScrollableRegion } from "./components/ScrollableRegion";
+import ThemeToggle from "./components/ThemeToggle";
+import ShortcutsDialog from "./components/ShortcutsDialog";
+import { useTheme } from "./hooks/useTheme";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import type { Shortcut } from "./hooks/useKeyboardShortcuts";
 import type { HistoryEntry, ConversionResult } from "./types";
 
 // App version from package.json
-const APP_VERSION = "0.1.1";
+const APP_VERSION = "0.2.0";
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -45,6 +50,8 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   const {
     state,
@@ -105,15 +112,80 @@ export default function App() {
     [loadResult],
   );
 
+  // Switch the upload area to one of its tabs and move focus there.
+  const focusInputMode = useCallback((mode: "files" | "urls") => {
+    const tab = document.getElementById(`dropzone-tab-${mode}`);
+    if (!(tab instanceof HTMLButtonElement) || tab.disabled) return;
+    tab.click();
+    tab.focus();
+    if (mode === "urls") {
+      // The URL field is rendered after the tab switch.
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLTextAreaElement>("#dropzone-panel-urls textarea")
+          ?.focus();
+      });
+    }
+  }, []);
+
+  const shortcuts = useMemo<Shortcut[]>(
+    () => [
+      { key: "?", run: () => setShortcutsOpen(true) },
+      { key: "s", run: () => setSettingsOpen(true) },
+      { key: "h", run: () => setHistoryOpen(true) },
+      { key: "t", run: () => setStatsOpen(true) },
+      { key: "d", run: () => setDocsOpen(true) },
+      { key: "m", run: toggleTheme },
+      { key: "u", run: () => focusInputMode("files"), when: () => state === "idle" },
+      { key: "l", run: () => focusInputMode("urls"), when: () => state === "idle" },
+      {
+        key: "n",
+        run: reset,
+        when: () => state === "complete" || state === "error",
+      },
+    ],
+    [focusInputMode, reset, state, toggleTheme],
+  );
+
+  // Shortcuts are suspended while any modal panel is open (Escape still closes it).
+  const anyPanelOpen =
+    settingsOpen || historyOpen || statsOpen || docsOpen || shortcutsOpen;
+  const { enabled: shortcutsEnabled, setEnabled: setShortcutsEnabled } =
+    useKeyboardShortcuts(shortcuts, { blocked: anyPanelOpen, alwaysKey: "?" });
+
+  const shortcutDescriptions = useMemo(
+    () => [
+      { keys: ["?"], label: t("shortcuts.showHelp") },
+      { keys: ["S"], label: t("shortcuts.openSettings") },
+      { keys: ["H"], label: t("shortcuts.openHistory") },
+      { keys: ["T"], label: t("shortcuts.openStats") },
+      { keys: ["D"], label: t("shortcuts.openDocs") },
+      { keys: ["M"], label: t("shortcuts.toggleTheme") },
+      { keys: ["U"], label: t("shortcuts.focusUpload") },
+      { keys: ["L"], label: t("shortcuts.focusUrls") },
+      { keys: ["N"], label: t("shortcuts.newConversion") },
+      { keys: ["Esc"], label: t("shortcuts.closePanel") },
+    ],
+    [t],
+  );
+
   return (
     <div className="min-h-screen flex flex-col" data-testid="app-root">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary-500 focus:text-ink focus:font-medium"
+      >
+        {t("app.skipToContent")}
+      </a>
       {/* Header */}
       <header
         className="sticky top-0 z-30 bg-dark-950/80 backdrop-blur-xl border-b border-dark-800"
         data-testid="app-header"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          {/* Wraps onto a second row on narrow screens so nothing needs
+              horizontal scrolling (WCAG 1.4.10 Reflow). */}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 min-h-16 py-2">
             {/* Logo */}
             <div className="flex items-center gap-3">
               <img
@@ -130,12 +202,14 @@ export default function App() {
                     v{APP_VERSION}
                   </span>
                 </div>
-                <p className="text-xs text-dark-500">{t("app.tagline")}</p>
+                <p className="hidden sm:block text-xs text-dark-500">
+                  {t("app.tagline")}
+                </p>
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2 ml-auto">
               {/* Language switcher */}
               <label className="sr-only" htmlFor="language-select">
                 {t("language.label")}
@@ -153,7 +227,7 @@ export default function App() {
                           : "en"
                   }
                   onChange={(e) => void i18n.changeLanguage(e.target.value)}
-                  className="bg-dark-800 text-dark-200 text-sm rounded-lg px-2 py-1.5 pr-8 border border-dark-700 hover:border-dark-600 focus:outline-none focus:ring-2 focus:ring-primary-500 appearance-none cursor-pointer"
+                  className="bg-dark-800 text-dark-200 text-sm rounded-lg px-2 py-1.5 pr-8 border border-control hover:border-dark-300 focus:outline-none focus:ring-2 focus:ring-primary-400 appearance-none cursor-pointer"
                   aria-label={t("language.label")}
                 >
                   <option value="en">🇺🇸 {t("language.en")}</option>
@@ -169,6 +243,7 @@ export default function App() {
                 className="p-2.5 hover:bg-dark-800 rounded-lg transition-colors group"
                 title={t("actions.stats")}
                 aria-label={t("actions.stats")}
+                aria-keyshortcuts="t"
               >
                 <svg
                   className="w-5 h-5 text-dark-400 group-hover:text-dark-200"
@@ -191,6 +266,7 @@ export default function App() {
                 className="p-2.5 hover:bg-dark-800 rounded-lg transition-colors group"
                 title={t("actions.documentation")}
                 aria-label={t("actions.documentation")}
+                aria-keyshortcuts="d"
               >
                 <svg
                   className="w-5 h-5 text-dark-400 group-hover:text-dark-200"
@@ -213,6 +289,7 @@ export default function App() {
                 className="p-2.5 hover:bg-dark-800 rounded-lg transition-colors group"
                 title={t("actions.history")}
                 aria-label={t("actions.history")}
+                aria-keyshortcuts="h"
                 data-testid="open-history"
               >
                 <svg
@@ -236,6 +313,7 @@ export default function App() {
                 className="p-2.5 hover:bg-dark-800 rounded-lg transition-colors group"
                 title={t("actions.settings")}
                 aria-label={t("actions.settings")}
+                aria-keyshortcuts="s"
                 data-testid="open-settings"
               >
                 <svg
@@ -258,13 +336,47 @@ export default function App() {
                   />
                 </svg>
               </button>
+              <ThemeToggle theme={theme} onToggle={toggleTheme} />
+              <button
+                type="button"
+                onClick={() => setShortcutsOpen(true)}
+                className="p-2.5 hover:bg-dark-800 rounded-lg transition-colors group"
+                title={t("shortcuts.title")}
+                aria-label={t("shortcuts.title")}
+                aria-keyshortcuts="?"
+                data-testid="shortcuts-button"
+              >
+                <svg
+                  className="w-5 h-5 text-dark-400 group-hover:text-dark-200"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                >
+                  <rect x="2.5" y="6" width="19" height="12" rx="2" />
+                  <path
+                    strokeLinecap="round"
+                    d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M6.5 13.5h.01M17 13.5h.01M9.5 14h5"
+                  />
+                </svg>
+              </button>
             </div>
           </div>
         </div>
       </header>
 
       {/* Main content */}
-      <main className="flex-1 flex items-start justify-center pt-4 pb-4 px-4 sm:px-6 lg:px-8">
+      {/* Always present so screen readers announce when a conversion finishes. */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {state === "complete" ? t("export.completeTitle") : ""}
+      </div>
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex items-start justify-center pt-4 pb-4 px-4 sm:px-6 lg:px-8 focus:outline-none"
+      >
         <div className="w-full max-w-5xl">
           <AnimatePresence mode="wait">
             {/* Idle state - show dropzone */}
@@ -436,7 +548,10 @@ export default function App() {
                 exit={{ opacity: 0, y: -20 }}
                 className="text-center"
               >
-                <div className="glass rounded-2xl p-8 max-w-md mx-auto">
+                <div
+                  className="glass rounded-2xl p-8 max-w-md mx-auto"
+                  role="alert"
+                >
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
                     <svg
                       className="w-8 h-8 text-red-400"
@@ -444,6 +559,7 @@ export default function App() {
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
+                      aria-hidden="true"
                     >
                       <path
                         strokeLinecap="round"
@@ -452,15 +568,15 @@ export default function App() {
                       />
                     </svg>
                   </div>
-                  <h3 className="text-xl font-bold text-dark-100 mb-2">
+                  <h2 className="text-xl font-bold text-dark-100 mb-2">
                     {t("conversion.failedTitle")}
-                  </h3>
+                  </h2>
                   <p className="text-dark-400 mb-6">
                     {error || "An unexpected error occurred"}
                   </p>
                   <button
                     onClick={reset}
-                    className="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-dark-950 font-semibold rounded-xl transition-colors duration-200"
+                    className="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-ink font-semibold rounded-xl transition-colors duration-200"
                   >
                     {t("conversion.failedCta")}
                   </button>
@@ -503,6 +619,13 @@ export default function App() {
       />
       <StatsPanel isOpen={statsOpen} onClose={() => setStatsOpen(false)} />
       <DocsPanel isOpen={docsOpen} onClose={() => setDocsOpen(false)} />
+      <ShortcutsDialog
+        isOpen={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        shortcuts={shortcutDescriptions}
+        enabled={shortcutsEnabled}
+        onEnabledChange={setShortcutsEnabled}
+      />
     </div>
   );
 }

@@ -4,6 +4,7 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
+| 0.2.0  | :white_check_mark:                |
 | 0.1.1  | :white_check_mark:                |
 | 0.1.0  | :white_check_mark:                |
 | 0.0.14  | :white_check_mark:                |
@@ -21,10 +22,12 @@
 
 ## Security Audit Summary
 
-Last audit: December 1, 2026 (product surface notes updated through 2026-12-01 for the **0.1.1** release)
+Last audit: December 1, 2026 (product surface notes updated through 2026-12-02 for the **0.2.0** release)
 
 ### Product surface notes
 
+- **2026-12-02**: **0.2.0** release: the rate limiting and security hardening described in the 2026-12-01 notes below ship in this version. Supported-version table now lists 0.2.0.
+- **2026-12-01**: **API rate limiting**: the backend now limits requests per client IP with Flask-Limiter (`backend/rate_limit.py`): a default limit for all `/api` endpoints, a tighter one for endpoints that start conversions, and a strict one for package installs, model downloads, docs builds and bulk deletes. Configured with `DUCKLING_RATELIMIT_*`; `DUCKLING_TRUSTED_PROXIES` controls whether `X-Forwarded-For` is used for the client address. Counters are per worker unless a shared store (Redis) is configured.
 - **2026-12-01**: Security hardening. **SSRF**: URL fetches now go through `safe_http_get()`, which allows only globally routable destinations (including IPv4 embedded in IPv6 such as `::ffff:127.0.0.1`), follows redirects manually with every hop re-validated, pins the socket to the validated address (no DNS rebinding), and ignores environment proxies. **Exposure**: Compose files publish the backend and frontend on `127.0.0.1` by default (`DUCKLING_BIND_ADDRESS=0.0.0.0` to expose) and no longer publish Redis on the host. **API**: state-changing `/api` requests with a foreign `Origin` are rejected (403); `api_key` from `DUCKLING_CONFIG_FILE` is now enforced; API key comparison is constant-time.
 - **2026-12-01**: Security hardening (continued). **XSS**: the rendered Markdown preview now passes `marked` output through DOMPurify (`frontend/src/utils/renderMarkdown.ts`), and the HTML preview iframe is fully sandboxed (`sandbox=""`). **Debug**: `DEBUG` defaults to off; `python duckling.py` refuses to enable the Werkzeug debugger on a non-loopback host. **Session key**: placeholder `SECRET_KEY` values are rejected; when no real key is supplied a random one is generated and persisted to `.secret_key` in the data folder (mode 0600, git- and docker-ignored). **Data integrity**: deleting a job removes only its link into the shared content store; `POST /api/history/cleanup` rejects thresholds below 1 and never removes the content store root. **Limits**: batch endpoints accept at most `DUCKLING_MAX_BATCH_ITEMS` (default 50) items; HTML pre-processing fetches at most 100 remote images per page.
 - **2026-12-01**: **0.1.1** release: issue [#68](https://github.com/duckling-ui/duckling/issues/68) PDF renderer integrity (MuPDF prerender, font preflight, Cyrillic coverage warnings, `effective_renderer` metadata). Supported-version table now lists 0.1.1.
@@ -148,7 +151,7 @@ Before deploying to production, ensure:
 - [ ] Use HTTPS in production (configure via reverse proxy)
 - [ ] Set appropriate `MAX_CONTENT_LENGTH` for your use case
 - [ ] Review and restrict file upload extensions if needed
-- [ ] Enable rate limiting (via reverse proxy or middleware)
+- [ ] Review the built-in rate limits (`DUCKLING_RATELIMIT_*`) and set `DUCKLING_TRUSTED_PROXIES` to match your reverse proxy setup
 - [ ] Set up log monitoring for security events
 - [ ] Use `docker-compose.prod.yml` or `docker-compose.prebuilt.yml` hardened runtime defaults
 - [ ] Verify image signatures before deployment (`cosign verify`)

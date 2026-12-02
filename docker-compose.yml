@@ -47,6 +47,12 @@ services:
       - DUCKLING_ENABLE_REMOTE_SERVICES=${DUCKLING_ENABLE_REMOTE_SERVICES:-false}
       - DUCKLING_ALLOW_CUSTOM_VLM_CONFIG=${DUCKLING_ALLOW_CUSTOM_VLM_CONFIG:-false}
       - DUCKLING_API_KEY=${DUCKLING_API_KEY:-}
+      # Rate limiting: counters shared by all Gunicorn workers via Redis (db 1).
+      - DUCKLING_RATELIMIT_ENABLED=${DUCKLING_RATELIMIT_ENABLED:-true}
+      - DUCKLING_RATELIMIT_STORAGE_URI=${DUCKLING_RATELIMIT_STORAGE_URI:-redis://redis:6379/1}
+      # The frontend nginx proxies /api: trust its X-Forwarded-For entry so
+      # limits apply per client instead of to the proxy as a whole.
+      - DUCKLING_TRUSTED_PROXIES=${DUCKLING_TRUSTED_PROXIES:-1}
     depends_on:
       redis:
         condition: service_started

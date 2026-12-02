@@ -23,6 +23,11 @@
  */
 
 /** @type {import('tailwindcss').Config} */
+/** Colour backed by an "R G B" CSS variable, with Tailwind opacity support. */
+const v = (name) => `rgb(var(${name}) / <alpha-value>)`;
+/** Same variable as a plain CSS colour (for plugin config, where <alpha-value> is not substituted). */
+const c = (name, alpha) => (alpha === undefined ? `rgb(var(${name}))` : `rgb(var(${name}) / ${alpha})`);
+
 export default {
   content: [
     "./index.html",
@@ -35,8 +40,8 @@ export default {
           50: '#f0fdfa',
           100: '#ccfbf1',
           200: '#99f6e4',
-          300: '#5eead4',
-          400: '#2dd4bf',
+          300: v('--primary-300'),
+          400: v('--primary-400'),
           500: '#14b8a6',
           600: '#0d9488',
           700: '#0f766e',
@@ -44,19 +49,32 @@ export default {
           900: '#134e4a',
           950: '#042f2e',
         },
+        // Neutral scale. Values come from CSS variables (src/index.css) so the
+        // whole UI follows the active theme: in the dark theme 950 is the
+        // darkest surface and 50 the lightest text; the light theme inverts it.
         dark: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#aab6c4',
-          500: '#8b98ae',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
-        }
+          50: v('--dark-50'),
+          100: v('--dark-100'),
+          200: v('--dark-200'),
+          300: v('--dark-300'),
+          400: v('--dark-400'),
+          500: v('--dark-500'),
+          600: v('--dark-600'),
+          700: v('--dark-700'),
+          800: v('--dark-800'),
+          900: v('--dark-900'),
+          950: v('--dark-950'),
+        },
+        // Fixed colours that must not follow the theme.
+        ink: '#020617', // text on primary-coloured surfaces
+        // Boundary of form controls: at least 3:1 against every surface (WCAG 1.4.11).
+        control: v('--control'),
+        // Accent shades used for text: light on dark surfaces, dark on light ones.
+        red: { 400: v('--red-400') },
+        yellow: { 400: v('--yellow-400') },
+        green: { 400: v('--green-400'), 500: v('--green-500') },
+        blue: { 300: v('--blue-300'), 400: v('--blue-400') },
+        orange: { 400: v('--orange-400') },
       },
       fontFamily: {
         sans: ['DM Sans', 'system-ui', 'sans-serif'],
@@ -74,22 +92,22 @@ export default {
       typography: ({ theme }) => ({
         invert: {
           css: {
-            '--tw-prose-body': theme('colors.gray[300]'),
-            '--tw-prose-headings': theme('colors.gray[100]'),
-            '--tw-prose-lead': theme('colors.gray[300]'),
-            '--tw-prose-links': theme('colors.primary[400]'),
-            '--tw-prose-bold': theme('colors.gray[200]'),
+            '--tw-prose-body': c('--dark-300'),
+            '--tw-prose-headings': c('--dark-100'),
+            '--tw-prose-lead': c('--dark-300'),
+            '--tw-prose-links': c('--primary-400'),
+            '--tw-prose-bold': c('--dark-200'),
             '--tw-prose-counters': theme('colors.primary[500]'),
             '--tw-prose-bullets': theme('colors.primary[500]'),
-            '--tw-prose-hr': theme('colors.dark[700]'),
-            '--tw-prose-quotes': theme('colors.gray[400]'),
+            '--tw-prose-hr': c('--dark-700'),
+            '--tw-prose-quotes': c('--dark-400'),
             '--tw-prose-quote-borders': theme('colors.primary[500]'),
-            '--tw-prose-captions': theme('colors.gray[400]'),
-            '--tw-prose-code': theme('colors.primary[300]'),
-            '--tw-prose-pre-code': theme('colors.gray[300]'),
-            '--tw-prose-pre-bg': theme('colors.dark[950]'),
-            '--tw-prose-th-borders': theme('colors.dark[600]'),
-            '--tw-prose-td-borders': theme('colors.dark[700]'),
+            '--tw-prose-captions': c('--dark-400'),
+            '--tw-prose-code': c('--primary-300'),
+            '--tw-prose-pre-code': c('--dark-300'),
+            '--tw-prose-pre-bg': c('--dark-950'),
+            '--tw-prose-th-borders': c('--dark-600'),
+            '--tw-prose-td-borders': c('--dark-700'),
             // Custom overrides
             'h1': {
               borderBottom: `2px solid ${theme('colors.primary[500]')}`,
@@ -97,7 +115,7 @@ export default {
               marginBottom: '1.5rem',
             },
             'h2': {
-              borderBottom: `1px solid ${theme('colors.dark[700]')}`,
+              borderBottom: `1px solid ${c('--dark-700')}`,
               paddingBottom: '0.5rem',
               marginTop: '2.5rem',
             },
@@ -110,7 +128,7 @@ export default {
               },
             },
             'code': {
-              backgroundColor: theme('colors.dark[800]'),
+              backgroundColor: c('--dark-800'),
               padding: '0.125rem 0.375rem',
               borderRadius: '0.25rem',
               fontWeight: '400',
@@ -118,7 +136,7 @@ export default {
             'code::before': { content: '""' },
             'code::after': { content: '""' },
             'pre': {
-              border: `1px solid ${theme('colors.dark[700]')}`,
+              border: `1px solid ${c('--dark-700')}`,
               borderRadius: '0.5rem',
             },
             'pre code': {
@@ -126,13 +144,13 @@ export default {
               padding: '0',
             },
             'blockquote': {
-              backgroundColor: theme('colors.dark[800]/50'),
+              backgroundColor: c('--dark-800', 0.5),
               borderRadius: '0 0.5rem 0.5rem 0',
               padding: '0.5rem 1rem',
               fontStyle: 'normal',
             },
             'thead': {
-              backgroundColor: theme('colors.dark[800]'),
+              backgroundColor: c('--dark-800'),
             },
             'th': {
               padding: '0.75rem 1rem',
@@ -141,7 +159,7 @@ export default {
               padding: '0.75rem 1rem',
             },
             'tbody tr:nth-child(even)': {
-              backgroundColor: theme('colors.dark[800]/50'),
+              backgroundColor: c('--dark-800', 0.5),
             },
           },
         },

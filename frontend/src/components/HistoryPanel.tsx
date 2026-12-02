@@ -175,7 +175,7 @@ export default function HistoryPanel({
                   aria-label={t("historyPanel.searchPlaceholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-dark-800 border border-dark-700 rounded-lg text-dark-200 text-sm placeholder-dark-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 bg-dark-800 border border-control rounded-lg text-dark-200 text-sm placeholder-dark-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent"
                 />
               </div>
             </div>
@@ -412,6 +412,7 @@ function HistoryItem({
           className={`w-2 h-2 mt-2 rounded-full ${
             statusColors[entry.status] || "bg-dark-500"
           }`}
+          aria-hidden="true"
         />
 
         {/* Content */}
@@ -421,22 +422,33 @@ function HistoryItem({
             onClick={onSelect}
             className="w-full text-left"
             disabled={entry.status !== "completed"}
-            aria-label={
-              entry.status === "completed"
-                ? `${t("historyPanel.loadEntry")}: ${entry.original_filename}`
-                : `${entry.original_filename} (${entry.status})`
-            }
           >
+            {/* The accessible name comes from the visible content, with
+                screen-reader-only context added around it. */}
             <p className="font-medium text-dark-200 truncate">
+              {entry.status === "completed" && (
+                <span className="sr-only">{t("historyPanel.loadEntry")}: </span>
+              )}
               {entry.original_filename}
             </p>
             <div className="flex items-center gap-2 mt-1">
+              {/* Status in words as well as colour (WCAG 1.4.1). */}
+              {entry.status !== "completed" && (
+                <>
+                  <span className="text-xs font-medium text-dark-300">
+                    {t(`historyPanel.status.${entry.status}`, {
+                      defaultValue: entry.status,
+                    })}
+                  </span>
+                  <span className="text-dark-500" aria-hidden="true">•</span>
+                </>
+              )}
               <span className="text-xs text-dark-500">
                 {formatDate(entry.created_at)}
               </span>
               {entry.file_size && (
                 <>
-                  <span className="text-dark-600">•</span>
+                  <span className="text-dark-500" aria-hidden="true">•</span>
                   <span className="text-xs text-dark-500">
                     {formatFileSize(entry.file_size)}
                   </span>
@@ -444,7 +456,7 @@ function HistoryItem({
               )}
               {entry.input_format && (
                 <>
-                  <span className="text-dark-600">•</span>
+                  <span className="text-dark-500" aria-hidden="true">•</span>
                   <span className="text-xs text-dark-500 uppercase">
                     {entry.input_format}
                   </span>

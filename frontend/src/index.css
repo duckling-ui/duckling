@@ -26,6 +26,76 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Theme colours as "R G B" triplets (consumed by tailwind.config.js).
+ * Dark is the default; <html data-theme="light"> switches to the light theme.
+ * The neutral scale is inverted in the light theme, so `bg-dark-900` is always
+ * a panel surface and `text-dark-100` is always primary text.
+ */
+:root {
+  color-scheme: dark;
+
+  --dark-50: 248 250 252;
+  --dark-100: 241 245 249;
+  --dark-200: 226 232 240;
+  --dark-300: 203 213 225;
+  --dark-400: 170 182 196;
+  --dark-500: 139 152 174;
+  --dark-600: 71 85 105;
+  --dark-700: 51 65 85;
+  --dark-800: 30 41 59;
+  --dark-900: 15 23 42;
+  --dark-950: 2 6 23;
+
+  --primary-300: 94 234 212;
+  --primary-400: 45 212 191;
+  --red-400: 248 113 113;
+  --yellow-400: 250 204 21;
+  --green-400: 74 222 128;
+  --green-500: 34 197 94;
+  --blue-300: 147 197 253;
+  --blue-400: 96 165 250;
+  --orange-400: 251 146 60;
+
+  --control: 139 152 174;
+
+  --scrollbar-track: 30 41 59;
+  --scrollbar-thumb: 71 85 105;
+  --scrollbar-thumb-hover: 100 116 139;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --dark-50: 2 6 23;
+  --dark-100: 15 23 42;
+  --dark-200: 30 41 59;
+  --dark-300: 51 65 85;
+  --dark-400: 71 85 105;
+  --dark-500: 84 96 115;
+  --dark-600: 148 163 184;
+  --dark-700: 203 213 225;
+  --dark-800: 241 245 249;
+  --dark-900: 255 255 255;
+  --dark-950: 248 250 252;
+
+  --primary-300: 19 78 74;
+  --primary-400: 17 94 89;
+  --red-400: 185 28 28;
+  --yellow-400: 133 77 14;
+  --green-400: 21 128 61;
+  --green-500: 21 128 61;
+  --blue-300: 30 64 175;
+  --blue-400: 29 78 216;
+  --orange-400: 194 65 12;
+
+  --control: 100 116 139;
+
+  --scrollbar-track: 226 232 240;
+  --scrollbar-thumb: 148 163 184;
+  --scrollbar-thumb-hover: 100 116 139;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -33,17 +103,17 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #1e293b;
+  background: rgb(var(--scrollbar-track));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: rgb(var(--scrollbar-thumb));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: rgb(var(--scrollbar-thumb-hover));
 }
 
 /* Selection color */
@@ -56,7 +126,7 @@
 footer a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  text-decoration-color: rgba(45, 212, 191, 0.9);
+  text-decoration-color: rgb(var(--primary-400) / 0.9);
 }
 
 footer a:hover {
@@ -78,14 +148,20 @@ pre, code {
 }
 
 /* Focus styles */
+/* primary-400 follows the theme, so the focus ring keeps at least 3:1 against
+   the surface behind it in both themes (WCAG 1.4.11 / 2.4.7). */
 *:focus-visible {
-  @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-dark-900;
+  @apply outline-none ring-2 ring-primary-400 ring-offset-2 ring-offset-dark-900;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-spin,
-  .animate-spin-slow {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -145,3 +221,14 @@ pre, code {
   }
 }
 
+
+/* Recharts sets axis colours as SVG attributes, which cannot use CSS variables;
+   these rules make the chart follow the theme. */
+.themed-chart .recharts-cartesian-axis-tick-value {
+  fill: rgb(var(--dark-400));
+}
+
+.themed-chart .recharts-cartesian-axis-line,
+.themed-chart .recharts-cartesian-axis-tick-line {
+  stroke: rgb(var(--dark-500));
+}

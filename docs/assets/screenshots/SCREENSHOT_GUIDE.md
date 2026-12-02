@@ -1,6 +1,6 @@
 # Screenshot Guide for Duckling Documentation
 
-This guide lists all screenshots needed for the Duckling documentation. All screenshots should be captured in **dark mode** for consistency with the application's default theme.
+This guide lists all screenshots needed for the Duckling documentation. Every screenshot is captured in **both themes**. The dark version keeps the base file name (`settings-ocr.png`, `settings-ocr-de.png`); the light version adds `-light` before the locale suffix (`settings-ocr-light.png`, `settings-ocr-light-de.png`). Docs reference them as a pair with `#only-dark` and `#only-light`, so readers see the one that matches the documentation's colour scheme. `python3 scripts/normalize_doc_screenshot_paths.py` writes those pairs for every screenshot that has a light counterpart.
 
 ## Automated capture (recommended)
 
@@ -59,7 +59,7 @@ Localized homepages (`docs/index.md`, `docs/{de,fr,es}/index.md`) must reference
 
 - **Resolution**: 1400×900 viewport at 2× device scale (Playwright default) or 1920×1080 manual
 - **Format**: PNG
-- **Theme**: Dark mode (default)
+- **Theme**: Dark and light (the automated run captures both)
 - **Browser**: Chromium via Playwright (recommended for CI) or Chrome/Firefox manually
 - **Window Size**: 1400px width (Playwright) or maximize manually
 
@@ -86,8 +86,8 @@ All screenshots listed below should be captured for each locale under `docs/asse
 | `ui/dropzone-empty.png` | Empty dropzone ready for upload | Initial state, no file selected |
 | `ui/dropzone-hover.png` | Dropzone with file hovering | Show drag-over highlight effect |
 | `ui/dropzone-uploading.png` | File upload in progress | Show progress indicator |
-| `ui/dropzone-batch.png` | Multi-file upload | Multiple files selected (same default drop zone) |
-| `ui/header.png` | Application header | Show logo, settings button, language selector |
+| `ui/header.png` | Application header | Show logo, language selector and the statistics, documentation, history, settings, theme and keyboard-shortcut buttons |
+| `ui/shortcuts-dialog.png` | Keyboard shortcuts dialog | Opened with `?` or the keyboard button in the header |
 | `ui/history-panel.png` | Conversion history panel | Show list of previous conversions |
 | `ui/history-search.png` | History with search active | Show search results |
 | `ui/main.png` | Main interface overview | Full application view with default language |
@@ -176,7 +176,7 @@ Have these ready for capturing different states:
 1. Crop to remove browser chrome if needed
 2. Ensure consistent dimensions
 3. Optimize file size (use `pngquant` or similar)
-4. Verify dark mode colors are correct
+4. Verify colors are correct in both the dark and the light version
 
 ---
 
@@ -200,7 +200,6 @@ After capturing, update this checklist for each locale. Screenshots should be st
 - [ ] `ui/dropzone-empty.png`
 - [ ] `ui/dropzone-hover.png`
 - [ ] `ui/dropzone-uploading.png`
-- [ ] `ui/dropzone-batch.png`
 - [ ] `ui/header.png`
 - [ ] `ui/history-panel.png`
 - [ ] `ui/history-search.png`

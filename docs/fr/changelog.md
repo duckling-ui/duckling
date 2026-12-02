@@ -5,7 +5,7 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 et ce projet adhère au [Versionnage Sémantique](https://semver.org/spec/v2.0.0.html).
 
-**Dernière version :** [0.1.1](https://github.com/duckling-ui/duckling/releases/tag/v0.1.1) (2026-12-01)
+**Dernière version :** [0.2.0](https://github.com/duckling-ui/duckling/releases/tag/v0.2.0) (2026-12-02)
 
 ## [Non publié]
 
@@ -14,11 +14,36 @@ et ce projet adhère au [Versionnage Sémantique](https://semver.org/spec/v2.0.0
 - Authentification des utilisateurs
 - Intégration du stockage cloud
 - Modèles de conversion
-- Limitation du débit de l'API
 - WebSocket pour les mises à jour en temps réel
-- Bascule thème sombre/clair
-- Raccourcis clavier
-- Améliorations d'accessibilité (WCAG 2.1)
+
+## [0.2.0] - 2026-12-02
+
+Renforcement de la sécurité et limitation du débit de l'API, un thème clair, des raccourcis clavier et une passe d'accessibilité WCAG 2.1 A/AA ; les captures d'écran de la documentation ont été refaites dans les deux thèmes et les quatre langues.
+
+### Ajouté
+
+- Thème clair et bouton dans l'en-tête pour basculer entre clair et sombre. Le choix est mémorisé ; tant que vous n'avez pas choisi, Duckling suit le réglage du système d'exploitation.
+- Raccourcis clavier pour les actions principales, avec une boîte de dialogue d'aide (touche `?` ou bouton clavier de l'en-tête) et un interrupteur pour les désactiver.
+
+### Accessibilité
+
+- Audit WCAG 2.1 A/AA de l'application dans les deux thèmes (axe-core ainsi que des vérifications de contraste, de redistribution et de clavier), constats corrigés : contraste des champs de formulaire et de l'anneau de focus, étiquettes des champs de fichier, noms accessibles correspondant au texte visible, état indiqué par des mots en plus de la couleur, annonces à la fin ou à l'échec d'une conversion, lien d'évitement, prise en charge de la réduction des animations, et en-tête et zone de dépôt qui se réorganisent à 320 px.
+- Site de documentation : couleurs de l'en-tête, des liens et des en-têtes de tableau assombries pour atteindre 4,5:1.
+- Panneau de documentation : la documentation intégrée suit désormais le thème clair/sombre de l'application, Échap ferme le panneau même lorsque le focus se trouve dans la documentation, et les captures d'écran se chargent (elles étaient cassées dans le panneau à cause de chemins absolus).
+
+### Sécurité
+
+- Limitation du débit de l'API : limites par client sur tous les points de terminaison `/api`, avec des limites plus strictes pour le lancement de conversions ainsi que pour les installations, les téléchargements de modèles, les builds de la documentation et les suppressions en masse. Les requêtes limitées reçoivent `429` avec `Retry-After`. Voir [Limitation du débit](deployment/security.md#limitation-du-debit).
+- Protection SSRF de la conversion par URL réécrite : les redirections sont validées saut par saut, les connexions sont épinglées à l'adresse validée, et les adresses IPv6 mappées IPv4, CGNAT, NAT64 et autres plages non publiques sont bloquées.
+- Docker Compose lie désormais le backend et le frontend à `127.0.0.1` par défaut ; définissez `DUCKLING_BIND_ADDRESS=0.0.0.0` pour les exposer. Redis n'est plus publié sur l'hôte.
+- Les requêtes API modifiant l'état et provenant d'autres origines sont rejetées avec 403.
+- La clé `api_key` définie dans `DUCKLING_CONFIG_FILE` est désormais appliquée (auparavant seule `DUCKLING_API_KEY` l'était), et la clé est comparée en temps constant.
+- L'aperçu Markdown rendu est assaini avec DOMPurify ; l'iframe de l'aperçu HTML est entièrement isolée (sandbox).
+- `DEBUG` est désormais désactivé par défaut. Définissez `DEBUG=true` pour le développement local ; le débogueur n'est jamais servi sur un hôte non loopback.
+- Les valeurs fictives de `SECRET_KEY` ne sont plus acceptées. Sans clé réelle, le backend en génère une et la stocke dans `.secret_key` dans le dossier de données.
+- La suppression d'une conversion ne supprime plus le contenu dédupliqué partagé avec d'autres conversions.
+- `POST /api/history/cleanup` rejette les valeurs `days` / `max_age_hours` inférieures à 1.
+- Les points de terminaison par lots acceptent au plus 50 éléments par requête (`DUCKLING_MAX_BATCH_ITEMS`).
 
 ## [0.1.1] - 2026-12-01
 

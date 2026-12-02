@@ -7,33 +7,38 @@ import {
   captureHistoryPanel,
   captureHistorySearch,
   captureSettingsSection,
+  captureShortcutsDialog,
+  captureEnrichmentWarning,
+  captureTesseractSelected,
   clearHistoryViaApi,
   closePanelWithEscape,
   openSettings,
+  expectTheme,
   preparePage,
   screenshotLocator,
   screenshotMainOverview,
   setLocale,
   waitForAppReady,
 } from './helpers.js';
-import { LOCALES, screenshotPath, type Locale } from './paths.js';
+import { LOCALES, THEMES, screenshotPath, setActiveTheme, type Locale } from './paths.js';
 
 const liveBackend = usesLiveBackend();
 
 test.describe('documentation screenshots', () => {
-  test.beforeEach(async ({ page }) => {
-    await preparePage(page);
-    if (!liveBackend) {
-      await installApiMocks(page);
-    }
-  });
-
+  for (const theme of THEMES) {
   for (const locale of LOCALES) {
-    test(`capture UI and settings (${locale})`, async ({ page }) => {
+    test(`capture UI and settings (${locale}, ${theme})`, async ({ page }) => {
       test.setTimeout(liveBackend ? 300_000 : 120_000);
+
+      setActiveTheme(theme);
+      await preparePage(page, theme);
+      if (!liveBackend) {
+        await installApiMocks(page);
+      }
 
       await setLocale(page, locale);
       await waitForAppReady(page, locale);
+      await expectTheme(page, theme);
 
       if (liveBackend) {
         await clearHistoryViaApi(page);
@@ -43,6 +48,7 @@ test.describe('documentation screenshots', () => {
       await captureDropzoneHover(page, locale);
       await screenshotLocator(page.getByTestId('app-header'), screenshotPath('ui/header', locale));
       await screenshotMainOverview(page, screenshotPath('ui/main', locale));
+      await captureShortcutsDialog(page, locale);
 
       if (liveBackend) {
         await captureConversionShots(page, locale);
@@ -50,6 +56,7 @@ test.describe('documentation screenshots', () => {
 
       await openSettings(page);
       await captureSettingsSection(page, 'ocr', screenshotPath('settings/settings-ocr', locale));
+      await captureTesseractSelected(page, locale);
       await captureSettingsSection(page, 'tables', screenshotPath('settings/settings-tables', locale));
       await captureSettingsSection(page, 'images', screenshotPath('settings/settings-images', locale));
       await captureSettingsSection(page, 'pipeline', screenshotPath('settings/settings-pipeline', locale));
@@ -58,10 +65,7 @@ test.describe('documentation screenshots', () => {
       await captureSettingsSection(page, 'chunking', screenshotPath('settings/settings-chunking', locale));
       await captureSettingsSection(page, 'enrichment', screenshotPath('settings/settings-enrichment', locale));
 
-      const warning = page.getByTestId('settings-enrichment-warning');
-      if (await warning.isVisible()) {
-        await screenshotLocator(warning, screenshotPath('settings/settings-enrichment-warning', locale));
-      }
+      await captureEnrichmentWarning(page, locale);
 
       await captureSettingsSection(page, 'output', screenshotPath('settings/settings-output', locale));
       await captureSettingsSection(page, 'ocr', screenshotPath('settings/settings-ocr-install', locale));
@@ -70,6 +74,7 @@ test.describe('documentation screenshots', () => {
       await captureHistorySearch(page, locale);
       await captureHistoryPanel(page, locale);
     });
+  }
   }
 });
 

@@ -51,7 +51,7 @@ Enviar `X-Api-Key` cuando `DUCKLING_API_KEY` está definido.
 | `FLASK_DEBUG` | `false` | Activar modo depuración (nunca en producción) |
 | `FLASK_HOST` | `127.0.0.1` | Host de escucha |
 | `FLASK_PORT` | `5001` | Puerto de escucha |
-| `SECRET_KEY` | `dev-secret-key...` | Clave secreta de Flask (DEBE cambiarse en producción) |
+| `SECRET_KEY` | *(generada)* | Clave secreta de Flask. Si no se define, se genera una clave aleatoria y se guarda en `.secret_key` en la carpeta de datos; los valores de marcador de posición conocidos se rechazan |
 | `MAX_CONTENT_LENGTH` | `104857600` | Tamaño máximo de subida en bytes (100 MB) |
 
 !!! danger "Clave secreta"
@@ -156,7 +156,32 @@ server {
 
 ## Limitación de tasa
 
+### Límites integrados
+
+El backend limita las solicitudes por dirección IP del cliente con Flask-Limiter. La limitación está activada de forma predeterminada; una solicitud limitada recibe `429 Too Many Requests` con una cabecera `Retry-After`.
+
+| Variable | Predeterminado | Se aplica a |
+|----------|----------------|-------------|
+| `DUCKLING_RATELIMIT_ENABLED` | `true` | Establezca `false` para desactivar la limitación |
+| `DUCKLING_RATELIMIT_DEFAULT` | `600 per minute` | Todos los endpoints `/api` no indicados a continuación |
+| `DUCKLING_RATELIMIT_CONVERT` | `30 per minute` | Iniciar conversiones (`/api/convert*`), generar fragmentos, actualizar la configuración de OCR |
+| `DUCKLING_RATELIMIT_HEAVY` | `5 per minute` | Instalación de backends OCR, descargas de modelos, compilaciones de la documentación, vaciado del historial, limpieza, reconciliación |
+| `DUCKLING_RATELIMIT_STORAGE_URI` | `memory://` | Dónde se almacenan los contadores |
+| `DUCKLING_TRUSTED_PROXIES` | `0` | Número de proxies inversos en cuya entrada `X-Forwarded-For` se confía |
+
+`/api/health`, la documentación integrada y `/api/convert/<job_id>/status` (consultado mientras se ejecuta una conversión) están exentos. Una solicitud por lotes cuenta como una sola solicitud; su tamaño se limita por separado con `DUCKLING_MAX_BATCH_ITEMS`.
+
+Los valores de límite usan la sintaxis de Flask-Limiter y pueden combinarse, por ejemplo `10 per minute;200 per hour`.
+
+!!! warning "Contadores y varios workers"
+    Con `memory://` cada worker de Gunicorn mantiene sus propios contadores, por lo que el límite efectivo es aproximadamente el valor configurado multiplicado por el número de workers. Use un almacén compartido (`redis://host:6379/1`) para límites exactos. `docker-compose.yml` lo hace de forma predeterminada.
+
+!!! warning "Detrás de un proxy inverso"
+    Detrás de un proxy, todas las solicitudes parecen proceder del proxy. Establezca `DUCKLING_TRUSTED_PROXIES` en el número de proxies situados delante del backend (los archivos Compose incluidos establecen `1` para el nginx del frontend). Déjelo en `0` cuando los clientes accedan directamente al backend; de lo contrario podrían falsificar `X-Forwarded-For` para eludir los límites.
+
 ### Limitación de tasa en Nginx
+
+Para un límite adicional en el borde de la red:
 
 ```nginx
 # Definir zona de limitación
@@ -168,24 +193,6 @@ server {
         proxy_pass http://localhost:5001;
     }
 }
-```
-
-### Flask-Limiter
-
-```python
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
-
-limiter = Limiter(
-    app,
-    key_func=get_remote_address,
-    default_limits=["200 per day", "50 per hour"]
-)
-
-@app.route("/api/convert", methods=["POST"])
-@limiter.limit("10 per minute")
-def convert():
-    pass
 ```
 
 ---

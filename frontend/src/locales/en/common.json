@@ -10,7 +10,8 @@
     "name": "Duckling",
     "tagline": "Document Conversion",
     "poweredBy": "Powered by",
-    "doclingLinkAria": "Docling — open-source document conversion library on GitHub (opens in a new tab)"
+    "doclingLinkAria": "Docling — open-source document conversion library on GitHub (opens in a new tab)",
+    "skipToContent": "Skip to main content"
   },
   "actions": {
     "documentation": "Documentation",
@@ -64,7 +65,6 @@
     "notBuiltYet": "Documentation not built yet.",
     "fullAt": "Full documentation at",
     "openDocsSiteLink": "Open full documentation site in new tab",
-    "openDocsSiteAria": "Open built documentation site in a new browser tab",
     "expandAllNav": "Expand all documentation sections",
     "collapseAllNav": "Collapse all documentation sections"
   },
@@ -318,7 +318,13 @@
     "clearConfirm": "Are you sure you want to clear all history?",
     "loadEntry": "Load this conversion",
     "deleteEntry": "Delete from history",
-    "scrollRegion": "Conversion history list"
+    "scrollRegion": "Conversion history list",
+    "status": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "failed": "Failed",
+      "completed": "Completed"
+    }
   },
   "statsPanel": {
     "title": "Statistics",
@@ -423,14 +429,15 @@
     "allSkippedTooLarge": "All selected files exceed the maximum size (100MB per file).",
     "pickerSkippedUnsupported": "{{count}} file(s) in this folder were skipped (not an allowed type in the file picker, e.g. legacy Word .doc).",
     "allFilesUnsupportedByPicker": "No files in this selection are allowed types. Supported examples include .docx and .xlsx—not legacy .doc. Convert .doc files to .docx if needed.",
-    "tooManyFilesUnexpected": "Too many files were selected at once. Try a smaller set."
-    ,
+    "tooManyFilesUnexpected": "Too many files were selected at once. Try a smaller set.",
     "pageRange": {
       "title": "Optional page range",
       "description": "Process only a subset of pages (start/end, 1-based)",
       "startPlaceholder": "Start page",
       "endPlaceholder": "End page"
-    }
+    },
+    "folderInputLabel": "Choose a folder to upload",
+    "filesInputLabel": "Choose files to upload"
   },
   "export": {
     "completeTitle": "Conversion Complete!",
@@ -529,5 +536,26 @@
     "stepStatusComplete": "Complete",
     "stepStatusActive": "In progress",
     "stepStatusPending": "Pending"
+  },
+  "theme": {
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "Shortcuts work when you are not typing in a field and no panel is open.",
+    "enable": "Enable keyboard shortcuts",
+    "columnKey": "Key",
+    "columnAction": "Action",
+    "showHelp": "Show keyboard shortcuts",
+    "openSettings": "Open settings",
+    "openHistory": "Open history",
+    "openStats": "Open statistics",
+    "openDocs": "Open documentation",
+    "toggleTheme": "Switch between light and dark theme",
+    "focusUpload": "Go to file upload",
+    "focusUrls": "Go to URL input",
+    "newConversion": "Start a new conversion",
+    "closePanel": "Close the open panel or dialog"
   }
 }
