@@ -49,6 +49,7 @@ OCR (Optical Character Recognition) extracts text from images and scanned docume
 | `force_full_page_ocr` | boolean | `false` | Deprecated shim: when `true`, forces `mode=full_page` |
 | `use_gpu` | boolean | `false` | Enable GPU acceleration (EasyOCR only) |
 | `confidence_threshold` | float | `0.5` | Minimum confidence for results (0-1) |
+| `allow_fallback_without_ocr` | boolean | `false` | When OCR fails: `false` fails the conversion with the OCR error; `true` converts without OCR and adds a warning |
 
 ### OCR Backends
 
@@ -85,7 +86,8 @@ OCR (Optical Character Recognition) extracts text from images and scanned docume
 
     - **GPU Support**: No
     - **Languages**: 100+
-    - **Requires**: Tesseract installed on system
+    - **Requires**: the `tesseract` binary on the system (no Python package needed)
+    - **Language**: two-letter codes are mapped to Tesseract names (`en` → `eng`, `ru` → `rus`); join several with `+`, for example `en+ru`. The matching language data must be installed
 
 === "macOS Vision"
 

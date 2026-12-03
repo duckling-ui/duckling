@@ -16,6 +16,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conversion templates
 - WebSocket for real-time updates
 
+### Fixed
+
+- **Prebuilt Docker deployment (issue #67)**: the fixes announced for 0.1.x never reached `main`; they are in now.
+  - Frontend no longer restarts in a loop: nginx keeps its temp and PID files under `/tmp`, and the prebuilt and production compose files mount nginx's tmpfs directories writable for the non-root user.
+  - Backend image runs one Gunicorn worker (with threads) for the local in-memory engine, so status polling no longer reaches a process that does not know the job. `DUCKLING_GUNICORN_WORKERS` and `DUCKLING_GUNICORN_THREADS` tune it; multiple workers are only used with `rq` or `ray`.
+  - Model caches (Hugging Face, Docling, EasyOCR) are written to the `/app/data` volume. With the read-only root filesystem every conversion failed with `Read-only file system: '/home/appuser/.cache'`.
+  - Tesseract uses Docling's CLI engine and is detected by its binary, not `pytesseract`. Two-letter language codes are mapped to Tesseract names (`en` → `eng`), and `en+ru` selects several.
+  - An OCR backend that is not installed (for example the macOS-only default inside a container) is replaced by an installed one, with a warning on the result.
+  - OCR failures now fail the conversion instead of silently producing a result without OCR. Set `ocr.allow_fallback_without_ocr` to `true` for the old behaviour; the result then carries a warning.
+  - Status for a job known only from history reports queued or in progress instead of "Conversion failed".
+
 ## [0.2.0] - 2026-12-02
 
 Security hardening and API rate limiting, a light theme, keyboard shortcuts, and a WCAG 2.1 A/AA accessibility pass, with documentation screenshots refreshed in both themes and all four languages.

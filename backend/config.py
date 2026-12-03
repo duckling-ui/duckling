@@ -253,6 +253,9 @@ DEFAULT_CONVERSION_SETTINGS = {
         "force_full_page_ocr": False,  # Deprecated shim → mode=full_page when True
         "use_gpu": False,
         "confidence_threshold": 0.5,
+        # When OCR fails: False (default) fails the conversion; True converts
+        # without OCR and reports a warning (issue #67).
+        "allow_fallback_without_ocr": False,
     },
     "tables": {
         "enabled": True,

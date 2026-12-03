@@ -26,6 +26,12 @@ services:
       - duckling-data:/app/data
     environment:
       - FLASK_ENV=production
+      # Model caches go to the data volume; the root filesystem is read-only.
+      - XDG_CACHE_HOME=/app/data/cache
+      - HF_HOME=/app/data/cache/huggingface
+      - DOCLING_CACHE_DIR=/app/data/cache/docling
+      - EASYOCR_MODULE_PATH=/app/data/cache/easyocr
+      - MPLCONFIGDIR=/app/data/cache/matplotlib
       - FLASK_DEBUG=false
       - DEBUG=False
       # Leave unset to have the backend generate and persist a random key in /app/data.
@@ -66,8 +72,11 @@ services:
       - no-new-privileges:true
     tmpfs:
       - /tmp
-      - /var/cache/nginx
-      - /var/run
+      # World-writable (sticky) so the image's non-root nginx user can write
+      # here; a root-owned tmpfs made nginx restart in a loop (issue #67).
+      # Images from 0.2.1 on write under /tmp and no longer need these.
+      - /var/cache/nginx:mode=1777
+      - /var/run:mode=1777
     ports:
       - "${DUCKLING_BIND_ADDRESS:-127.0.0.1}:3000:3000"
     depends_on:

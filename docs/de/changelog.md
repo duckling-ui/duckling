@@ -16,6 +16,17 @@ und dieses Projekt folgt der [Semantischen Versionierung](https://semver.org/spe
 - Konvertierungsvorlagen
 - WebSocket für Echtzeit-Updates
 
+### Behoben
+
+- **Vorgefertigtes Docker-Deployment (Issue #67)**: Die für 0.1.x angekündigten Korrekturen waren nie in `main` angekommen; jetzt sind sie enthalten.
+  - Das Frontend startet nicht mehr in einer Schleife neu: nginx legt Temp- und PID-Dateien unter `/tmp` ab, und die Compose-Dateien (prebuilt und prod) binden die tmpfs-Verzeichnisse von nginx für den Nicht-Root-Benutzer beschreibbar ein.
+  - Das Backend-Image startet mit der lokalen In-Memory-Engine einen Gunicorn-Worker (mit Threads), sodass Statusabfragen keinen Prozess mehr erreichen, der den Job nicht kennt. Einstellbar über `DUCKLING_GUNICORN_WORKERS` und `DUCKLING_GUNICORN_THREADS`; mehrere Worker nur mit `rq` oder `ray`.
+  - Modell-Caches (Hugging Face, Docling, EasyOCR) werden auf das Volume `/app/data` geschrieben. Mit dem schreibgeschützten Root-Dateisystem schlug jede Konvertierung mit `Read-only file system: '/home/appuser/.cache'` fehl.
+  - Tesseract nutzt die CLI-Engine von Docling und wird über das Programm erkannt, nicht über `pytesseract`. Zweibuchstabige Sprachcodes werden auf Tesseract-Namen abgebildet (`en` → `eng`); `en+ru` wählt mehrere.
+  - Ein nicht installiertes OCR-Backend (z. B. der nur unter macOS verfügbare Standard in einem Container) wird durch ein installiertes ersetzt; das Ergebnis enthält eine Warnung.
+  - OCR-Fehler lassen die Konvertierung jetzt fehlschlagen, statt stillschweigend ein Ergebnis ohne OCR zu liefern. `ocr.allow_fallback_without_ocr` auf `true` stellt das alte Verhalten her; das Ergebnis enthält dann eine Warnung.
+  - Der Status eines nur aus dem Verlauf bekannten Jobs meldet „in Warteschlange“ bzw. „in Bearbeitung“ statt „Conversion failed“.
+
 ## [0.2.0] - 2026-12-02
 
 Sicherheitshärtung und API-Ratenbegrenzung, ein helles Design, Tastenkürzel und eine Überarbeitung der Barrierefreiheit nach WCAG 2.1 A/AA; die Screenshots der Dokumentation wurden in beiden Designs und allen vier Sprachen erneuert.

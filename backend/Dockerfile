@@ -60,12 +60,22 @@ CMD ["python", "duckling.py"]
 # Production stage (reuses python-deps; no second pip install)
 FROM python-deps AS production
 
+# Model and library caches live on the data volume: the container's root
+# filesystem is read-only in the prebuilt and production compose files, and the
+# default (~/.cache) is not writable there, which failed every conversion.
+ENV XDG_CACHE_HOME=/app/data/cache \
+  HF_HOME=/app/data/cache/huggingface \
+  DOCLING_CACHE_DIR=/app/data/cache/docling \
+  EASYOCR_MODULE_PATH=/app/data/cache/easyocr \
+  MPLCONFIGDIR=/app/data/cache/matplotlib
+
 # Copy application code
 COPY . .
 
 # Create directories with proper permissions
 RUN mkdir -p /app/uploads /app/outputs /app/data \
-  && chmod -R 755 /app/uploads /app/outputs /app/data
+  && chmod -R 755 /app/uploads /app/outputs /app/data \
+  && chmod +x /app/entrypoint.sh
 
 # Create non-root user for security
 RUN useradd --create-home --shell /bin/bash appuser \
@@ -76,5 +86,7 @@ EXPOSE 5001
 # Health check without extra runtime tools
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
   CMD python -c "import sys, urllib.request; urllib.request.urlopen('http://localhost:5001/api/health', timeout=5); sys.exit(0)" || exit 1
-# Run with Gunicorn for production
-CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "4", "--threads", "2", "--timeout", "300", "--access-logfile", "-", "--error-logfile", "-", "duckling:app"]
+# Run with Gunicorn for production. The entrypoint uses one worker for the local
+# in-memory engine and several for rq/ray (issue #67). CMD, not ENTRYPOINT, so
+# compose can still override it for the RQ worker.
+CMD ["/app/entrypoint.sh"]
