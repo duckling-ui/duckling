@@ -16,6 +16,17 @@ et ce projet adhère au [Versionnage Sémantique](https://semver.org/spec/v2.0.0
 - Modèles de conversion
 - WebSocket pour les mises à jour en temps réel
 
+### Corrigé
+
+- **Déploiement Docker préconstruit (issue #67)** : les corrections annoncées pour 0.1.x n'étaient jamais arrivées sur `main` ; elles y sont désormais.
+  - Le frontend ne redémarre plus en boucle : nginx place ses fichiers temporaires et son PID sous `/tmp`, et les fichiers compose (prebuilt et prod) montent les répertoires tmpfs de nginx en écriture pour l'utilisateur non root.
+  - L'image du backend lance un seul worker Gunicorn (avec des threads) pour le moteur local en mémoire ; les requêtes d'état n'atteignent plus un processus qui ignore la tâche. Réglable avec `DUCKLING_GUNICORN_WORKERS` et `DUCKLING_GUNICORN_THREADS` ; plusieurs workers uniquement avec `rq` ou `ray`.
+  - Les caches de modèles (Hugging Face, Docling, EasyOCR) sont écrits sur le volume `/app/data`. Avec le système de fichiers racine en lecture seule, chaque conversion échouait avec `Read-only file system: '/home/appuser/.cache'`.
+  - Tesseract utilise le moteur CLI de Docling et est détecté par son binaire, non par `pytesseract`. Les codes de langue à deux lettres sont convertis en noms Tesseract (`en` → `eng`), et `en+ru` en sélectionne plusieurs.
+  - Un moteur d'OCR non installé (par exemple celui par défaut, réservé à macOS, dans un conteneur) est remplacé par un moteur installé, avec un avertissement dans le résultat.
+  - Les échecs d'OCR font désormais échouer la conversion au lieu de produire silencieusement un résultat sans OCR. Mettez `ocr.allow_fallback_without_ocr` à `true` pour l'ancien comportement ; le résultat porte alors un avertissement.
+  - L'état d'une tâche connue uniquement par l'historique indique « en file d'attente » ou « en cours » au lieu de « Conversion failed ».
+
 ## [0.2.0] - 2026-12-02
 
 Renforcement de la sécurité et limitation du débit de l'API, un thème clair, des raccourcis clavier et une passe d'accessibilité WCAG 2.1 A/AA ; les captures d'écran de la documentation ont été refaites dans les deux thèmes et les quatre langues.

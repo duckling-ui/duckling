@@ -24,6 +24,7 @@
 
 import json
 import logging
+import shutil
 import subprocess
 import sys
 import platform
@@ -90,8 +91,8 @@ OCR_PACKAGES = {
         "note": "First run will download language models (~100MB per language)"
     },
     "tesseract": {
-        "packages": ["pytesseract"],
-        "pip_installable": True,
+        "packages": [],
+        "pip_installable": False,
         "system_dependency": True,
         "description": "Tesseract OCR - Classic OCR engine",
         "note": "Requires Tesseract to be installed on your system (brew install tesseract / apt-get install tesseract-ocr)"
@@ -128,16 +129,13 @@ def check_ocr_backend_installed(backend: str) -> dict:
             result["installed"] = True
             result["available"] = True
         elif backend == "tesseract":
-            import pytesseract
-            result["installed"] = True
-            # Check if tesseract binary is available
-            try:
-                pytesseract.get_tesseract_version()
+            # Conversion drives the tesseract binary (Docling's CLI engine), so
+            # the binary is what must exist; no Python package is involved.
+            if shutil.which("tesseract"):
+                result["installed"] = True
                 result["available"] = True
-            except Exception:
-                # Log detailed error server-side but do not expose exception details to the client
-                logging.exception("pytesseract installed but Tesseract binary not found")
-                result["error"] = "pytesseract installed but Tesseract binary not found"
+            else:
+                result["error"] = "Tesseract binary not found on PATH"
         elif backend == "ocrmac":
             if platform.system() != "Darwin":
                 result["error"] = "OcrMac is only available on macOS"

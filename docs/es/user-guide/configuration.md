@@ -49,6 +49,7 @@ El OCR (reconocimiento óptico de caracteres) extrae texto de imágenes y docume
 | `force_full_page_ocr` | boolean | `false` | Compatibilidad heredada → `mode=full_page` |
 | `use_gpu` | boolean | `false` | Aceleración GPU (solo EasyOCR) |
 | `confidence_threshold` | float | `0.5` | Confianza mínima (0–1) |
+| `allow_fallback_without_ocr` | boolean | `false` | Si el OCR falla: `false` hace fallar la conversión con el error de OCR; `true` convierte sin OCR y añade un aviso |
 
 ### Motores OCR
 
@@ -85,7 +86,8 @@ El OCR (reconocimiento óptico de caracteres) extrae texto de imágenes y docume
 
     - **GPU**: no
     - **Idiomas**: más de 100
-    - **Requisito**: Tesseract instalado en el sistema
+    - **Requisito**: el binario `tesseract` en el sistema (no hace falta ningún paquete de Python)
+    - **Idioma**: los códigos de dos letras se asignan a los nombres de Tesseract (`en` → `eng`, `ru` → `rus`); una varios con `+`, por ejemplo `en+ru`. Los datos de idioma correspondientes deben estar instalados
 
 === "macOS Vision"
 

@@ -15,24 +15,24 @@ pip install gunicorn
 ### Basic Usage
 
 ```bash
-gunicorn -w 4 -b 0.0.0.0:5001 duckling:app
+gunicorn -w 1 --threads 8 -b 0.0.0.0:5001 duckling:app
 ```
 
 ### Recommended Configuration
 
 ```bash
 gunicorn \
-  --workers 4 \
-  --threads 2 \
+  --workers 1 \
+  --threads 8 \
   --timeout 300 \
   --bind 0.0.0.0:5001 \
   --access-logfile /var/log/docling/access.log \
   --error-logfile /var/log/docling/error.log \
-  app:app
+  duckling:app
 ```
 
-!!! tip "Worker Count"
-    A good rule of thumb is `(2 × CPU cores) + 1` workers.
+!!! warning "Worker count"
+    With the default **local** engine, conversion jobs live in the memory of one process, so run **one** worker and use threads for concurrency. With several workers a status request can reach a process that has never seen the job, and the conversion appears stuck. Use more workers only with the `rq` or `ray` engine (`DUCKLING_ENGINE_KIND`). The Docker image does this for you; see `DUCKLING_GUNICORN_WORKERS` and `DUCKLING_GUNICORN_THREADS`.
 
 ---
 
@@ -155,10 +155,11 @@ Group=www-data
 WorkingDirectory=/opt/duckling/backend
 Environment="PATH=/opt/duckling/backend/venv/bin"
 ExecStart=/opt/duckling/backend/venv/bin/gunicorn \
-    --workers 4 \
+    --workers 1 \
+    --threads 8 \
     --bind unix:/run/duckling.sock \
     --timeout 300 \
-    app:app
+    duckling:app
 Restart=always
 
 [Install]

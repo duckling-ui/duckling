@@ -1010,6 +1010,14 @@ def convert_with_connectors():
     }), 202
 
 
+
+# Messages for jobs known only from history (not in this process's memory).
+_HISTORY_STATUS_MESSAGES = {
+    "completed": "Conversion completed",
+    "pending": "Conversion queued",
+    "processing": "Conversion in progress",
+}
+
 @convert_bp.route("/convert/<job_id>/status", methods=["GET"])
 @limiter.exempt
 def get_conversion_status(job_id: str):
@@ -1033,7 +1041,7 @@ def get_conversion_status(job_id: str):
                 "job_id": job_id,
                 "status": history_entry["status"],
                 "progress": 100 if history_entry["status"] == "completed" else 0,
-                "message": "Conversion completed" if history_entry["status"] == "completed" else "Conversion failed",
+                "message": _HISTORY_STATUS_MESSAGES.get(history_entry["status"], "Conversion failed"),
                 "confidence": history_entry.get("confidence"),
                 "error": history_entry.get("error_message")
             })

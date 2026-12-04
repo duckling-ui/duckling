@@ -16,6 +16,17 @@ y este proyecto se adhiere al [Versionado Semántico](https://semver.org/spec/v2
 - Plantillas de conversión
 - WebSocket para actualizaciones en tiempo real
 
+### Corregido
+
+- **Despliegue Docker precompilado (issue #67)**: las correcciones anunciadas para 0.1.x nunca llegaron a `main`; ahora están incluidas.
+  - El frontend ya no se reinicia en bucle: nginx guarda sus archivos temporales y de PID en `/tmp`, y los archivos compose (prebuilt y prod) montan los directorios tmpfs de nginx con permiso de escritura para el usuario sin privilegios.
+  - La imagen del backend ejecuta un solo worker de Gunicorn (con hilos) para el motor local en memoria, de modo que las consultas de estado ya no llegan a un proceso que desconoce el trabajo. Se ajusta con `DUCKLING_GUNICORN_WORKERS` y `DUCKLING_GUNICORN_THREADS`; varios workers solo con `rq` o `ray`.
+  - Las cachés de modelos (Hugging Face, Docling, EasyOCR) se escriben en el volumen `/app/data`. Con el sistema de archivos raíz de solo lectura, todas las conversiones fallaban con `Read-only file system: '/home/appuser/.cache'`.
+  - Tesseract usa el motor CLI de Docling y se detecta por su binario, no por `pytesseract`. Los códigos de idioma de dos letras se asignan a los nombres de Tesseract (`en` → `eng`), y `en+ru` selecciona varios.
+  - Un backend de OCR no instalado (por ejemplo el predeterminado, exclusivo de macOS, dentro de un contenedor) se sustituye por uno instalado, con un aviso en el resultado.
+  - Los fallos de OCR ahora hacen fallar la conversión en lugar de producir en silencio un resultado sin OCR. Ponga `ocr.allow_fallback_without_ocr` en `true` para el comportamiento anterior; el resultado incluirá un aviso.
+  - El estado de un trabajo conocido solo por el historial indica «en cola» o «en curso» en lugar de «Conversion failed».
+
 ## [0.2.0] - 2026-12-02
 
 Refuerzo de seguridad y limitación de peticiones de la API, un tema claro, atajos de teclado y una revisión de accesibilidad según WCAG 2.1 A/AA; las capturas de pantalla de la documentación se han renovado en ambos temas y en los cuatro idiomas.

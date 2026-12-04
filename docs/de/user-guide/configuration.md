@@ -49,6 +49,7 @@ OCR (optische Zeichenerkennung) extrahiert Text aus Bildern und gescannten Dokum
 | `force_full_page_ocr` | boolean | `false` | Veralteter Shim → `mode=full_page` |
 | `use_gpu` | boolean | `false` | GPU-Beschleunigung (nur EasyOCR) |
 | `confidence_threshold` | float | `0.5` | Mindestkonfidenz (0–1) |
+| `allow_fallback_without_ocr` | boolean | `false` | Bei OCR-Fehlern: `false` lässt die Konvertierung mit dem OCR-Fehler fehlschlagen; `true` konvertiert ohne OCR und fügt eine Warnung hinzu |
 
 ### OCR-Engines
 
@@ -85,7 +86,8 @@ OCR (optische Zeichenerkennung) extrahiert Text aus Bildern und gescannten Dokum
 
     - **GPU-Unterstützung**: Nein
     - **Sprachen**: 100+
-    - **Voraussetzung**: Tesseract systemweit installiert
+    - **Voraussetzung**: das Programm `tesseract` auf dem System (kein Python-Paket nötig)
+    - **Sprache**: Zweibuchstabige Codes werden auf Tesseract-Namen abgebildet (`en` → `eng`, `ru` → `rus`); mehrere mit `+` verbinden, z. B. `en+ru`. Die passenden Sprachdaten müssen installiert sein
 
 === "macOS Vision"
 

@@ -27,6 +27,8 @@ Session conversion settings (OCR, pipeline kind, chunking, etc.) remain in the d
 | `DUCKLING_RAY_ADDRESS` | *(empty)* | Ray cluster address when using Ray mode |
 | `DUCKLING_ENABLE_REMOTE_SERVICES` | `false` | Allow remote service integrations (server flag) |
 | `DUCKLING_ALLOW_CUSTOM_VLM_CONFIG` | `false` | Allow `pipeline.vlm_custom_config` dict in conversion settings |
+| `DUCKLING_GUNICORN_WORKERS` | `1` (local engine), `4` (`rq`/`ray`) | Gunicorn worker processes in the Docker image. Forced to `1` with the local engine, which keeps jobs in memory |
+| `DUCKLING_GUNICORN_THREADS` | `8` (local engine), `2` (`rq`/`ray`) | Threads per worker |
 | `DUCKLING_RATELIMIT_ENABLED` | `true` | Per-client API rate limiting (see [Security](security.md#rate-limiting)) |
 | `DUCKLING_RATELIMIT_DEFAULT` | `600 per minute` | Limit for most `/api` endpoints |
 | `DUCKLING_RATELIMIT_CONVERT` | `30 per minute` | Limit for endpoints that start conversions |

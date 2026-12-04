@@ -27,6 +27,11 @@ RUN apk upgrade --no-cache
 
 # Copy custom nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Temp files and the PID file live under /tmp: writable by the non-root user on
+# a read-only root filesystem, whatever is mounted over /var (issue #67).
+COPY nginx.temp-paths.conf /etc/nginx/conf.d/00-temp-paths.conf
+RUN sed -i -E 's|^pid[[:space:]]+.*;|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf \
+    && grep -q '^pid /tmp/nginx.pid;' /etc/nginx/nginx.conf
 
 # Copy built files from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html

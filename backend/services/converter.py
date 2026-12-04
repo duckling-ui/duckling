@@ -51,6 +51,7 @@ from docling.datamodel.pipeline_options import (
     AcceleratorDevice,
 )
 import docling.datamodel.pipeline_options as pipeline_options_module
+from services.ocr_support import is_ocr_error, resolve_ocr_backend, tesseract_languages
 
 try:
     from docling.chunking import HybridChunker
@@ -188,7 +189,7 @@ def _normalize_ocr_language(backend: str, language: str) -> List[str]:
     Normalize the configured OCR language to what the backend expects.
 
     - EasyOCR uses EasyOCR language identifiers (mapped elsewhere).
-    - Tesseract typically accepts ISO-639-2/3 or engine-specific codes.
+    - Tesseract expects traineddata names (eng, rus); see services.ocr_support.
     - OcrMac uses Vision locale tags (e.g., 'en-US'); passing 'en' will fail.
     - RapidOCR language support is model-dependent; leave as-is.
     """
@@ -198,6 +199,9 @@ def _normalize_ocr_language(backend: str, language: str) -> List[str]:
     lang = language.strip()
     if not lang:
         return []
+
+    if backend == "tesseract":
+        return tesseract_languages(lang)
 
     if backend != "ocrmac":
         return [lang]
@@ -372,10 +376,14 @@ class ConverterService:
                     **common_kwargs,
                 )
             elif backend == "tesseract":
-                print(f"[OCR] Creating Tesseract options with lang={language}")
+                # The CLI engine drives the tesseract binary. The tesserocr-based
+                # engine cannot be initialised from Duckling's worker threads
+                # (cysignals installs signal handlers; issue #67).
+                tesseract_langs = tesseract_languages(language)
+                print(f"[OCR] Creating Tesseract CLI options with lang={tesseract_langs} (from {language})")
                 return _instantiate_ocr_options(
-                    TesseractOcrOptions,
-                    lang=[language],  # Tesseract uses standard language codes
+                    TesseractCliOcrOptions,
+                    lang=tesseract_langs,
                     **common_kwargs,
                 )
             elif backend == "ocrmac":
@@ -935,6 +943,13 @@ class ConverterService:
             job.message = "Starting document conversion..."
             job.conversion_warnings = []
 
+            # Use an installed OCR backend when the configured one is missing
+            # (for example the macOS-only default inside a Linux container).
+            job.settings, ocr_backend_warning = resolve_ocr_backend(job.settings)
+            if ocr_backend_warning:
+                logger.warning(ocr_backend_warning)
+                job.conversion_warnings.append(ocr_backend_warning)
+
             # Check if OCR is enabled for status message
             ocr_enabled = job.settings.get("ocr", {}).get("enabled", True)
             ocr_language = job.settings.get("ocr", {}).get("language", "en")
@@ -1044,15 +1059,20 @@ class ConverterService:
                 import traceback
                 traceback.print_exc()
 
-                # Check if it's an OCR-related error that we should retry without OCR
-                ocr_error_indicators = [
-                    "meta tensor", "EasyOCR", "tesseract", "ocrmac", "rapidocr",
-                    "OCR", "OcrOptions", "No module named", "cannot import",
-                    "CUDA", "cuda", "GPU", "gpu"
-                ]
-                is_ocr_error = any(indicator.lower() in error_str.lower() for indicator in ocr_error_indicators)
+                ocr_failed = ocr_enabled and is_ocr_error(error_str)
+                allow_fallback = bool(
+                    (job.settings.get("ocr") or {}).get("allow_fallback_without_ocr", False)
+                )
 
-                if is_ocr_error:
+                if ocr_failed and not allow_fallback:
+                    # Fail closed: OCR was requested, so a result without it
+                    # would look complete while missing the text (issue #67).
+                    conversion_error = RuntimeError(
+                        f"OCR failed with backend '{job.ocr_backend_used}': {error_str[:500]}. "
+                        "Fix the OCR backend, choose another one, or enable "
+                        "'allow_fallback_without_ocr' to convert without OCR."
+                    )
+                elif ocr_failed:
                     print(f"[converter] OCR error detected, retrying without OCR...")
                     job.message = "OCR failed, retrying without OCR..."
                     job.progress = 25
@@ -1069,6 +1089,10 @@ class ConverterService:
                             result = converter.convert(convert_path, page_range=tuple(page_range))
                         else:
                             result = converter.convert(convert_path)
+                        job.conversion_warnings.append(
+                            f"OCR was requested but failed ({error_str[:300]}); "
+                            "the document was converted without OCR."
+                        )
                         job.ocr_backend_used = "none"
                         job.settings = fallback_settings  # Use effective settings for content hash
                         job.message = "Converted without OCR (OCR initialization failed)"

@@ -180,3 +180,94 @@ def test_docker_build_script_forces_plain_progress_logging():
     # macOS /bin/bash 3.2: "${arr[@]}" with set -u errors when arr is empty; use ${arr[@]+"${arr[@]}"}
     assert 'BUILDX_FLAGS[@]+"${BUILDX_FLAGS[@]}"' in script
     assert 'BUILDX_OUTPUT_FLAGS[@]+"${BUILDX_OUTPUT_FLAGS[@]}"' in script
+
+
+# --- Issue #67: prebuilt Docker runtime blockers ---------------------------
+
+
+def test_compose_nginx_tmpfs_is_writable_by_non_root_user():
+    """A root-owned tmpfs over nginx's directories made the frontend restart in a loop."""
+    for compose_file in ("docker-compose.prebuilt.yml", "docker-compose.prod.yml"):
+        compose = _read(compose_file)
+        assert "- /var/cache/nginx:mode=1777" in compose, compose_file
+        assert "- /var/run:mode=1777" in compose, compose_file
+
+
+def test_frontend_image_keeps_nginx_scratch_files_under_tmp():
+    dockerfile = _read("frontend/Dockerfile")
+    assert "nginx.temp-paths.conf /etc/nginx/conf.d/00-temp-paths.conf" in dockerfile
+    assert "pid /tmp/nginx.pid;" in dockerfile
+    temp_paths = _read("frontend/nginx.temp-paths.conf")
+    for directive in ("client_body_temp_path", "proxy_temp_path", "fastcgi_temp_path", "uwsgi_temp_path", "scgi_temp_path"):
+        assert f"{directive}" in temp_paths
+    assert "/var/cache" not in "".join(
+        line for line in temp_paths.splitlines() if not line.lstrip().startswith("#")
+    )
+
+
+def test_backend_image_starts_through_entrypoint():
+    dockerfile = _read("backend/Dockerfile")
+    assert 'CMD ["/app/entrypoint.sh"]' in dockerfile
+    assert "chmod +x /app/entrypoint.sh" in dockerfile
+    assert '"--workers", "4"' not in dockerfile
+    # CMD (not ENTRYPOINT) so docker-compose.yml can override it for the RQ worker.
+    assert not any(line.startswith("ENTRYPOINT") for line in dockerfile.splitlines())
+
+
+def _run_entrypoint(tmp_path, env):
+    """Run backend/entrypoint.sh with a stub gunicorn that prints its arguments."""
+    import os
+    import subprocess
+
+    stub = tmp_path / "gunicorn"
+    stub.write_text('#!/bin/sh\necho "ARGS $@"\n')
+    stub.chmod(0o755)
+    result = subprocess.run(
+        ["sh", str(PROJECT_ROOT / "backend/entrypoint.sh")],
+        env={"PATH": f"{tmp_path}:{os.environ['PATH']}", **env},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    args = next(line for line in result.stdout.splitlines() if line.startswith("ARGS ")).split()
+    return {args[i]: args[i + 1] for i in range(1, len(args) - 1) if args[i].startswith("--")}, result.stderr
+
+
+def test_entrypoint_uses_one_worker_for_local_engine(tmp_path):
+    """The local engine keeps jobs in process memory; several workers desync status polls."""
+    args, _ = _run_entrypoint(tmp_path, {})
+    assert args["--workers"] == "1"
+    assert int(args["--threads"]) > 1
+
+
+def test_entrypoint_refuses_multiple_workers_for_local_engine(tmp_path):
+    args, stderr = _run_entrypoint(tmp_path, {"DUCKLING_ENGINE_KIND": "local", "DUCKLING_GUNICORN_WORKERS": "4"})
+    assert args["--workers"] == "1"
+    assert "1 worker" in stderr
+
+
+def test_entrypoint_allows_multiple_workers_for_shared_engines(tmp_path):
+    args, _ = _run_entrypoint(tmp_path, {"DUCKLING_ENGINE_KIND": "rq"})
+    assert args["--workers"] == "4"
+    args, _ = _run_entrypoint(tmp_path, {"DUCKLING_ENGINE_KIND": "rq", "DUCKLING_GUNICORN_WORKERS": "6"})
+    assert args["--workers"] == "6"
+
+
+MODEL_CACHE_ENV = {
+    "XDG_CACHE_HOME": "/app/data/cache",
+    "HF_HOME": "/app/data/cache/huggingface",
+    "DOCLING_CACHE_DIR": "/app/data/cache/docling",
+    "EASYOCR_MODULE_PATH": "/app/data/cache/easyocr",
+    "MPLCONFIGDIR": "/app/data/cache/matplotlib",
+}
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["backend/Dockerfile", "docker-compose.prebuilt.yml", "docker-compose.prod.yml"],
+)
+def test_model_caches_live_on_the_writable_data_volume(path):
+    """The root filesystem is read-only, so ~/.cache cannot hold model downloads."""
+    content = _read(path)
+    for name, value in MODEL_CACHE_ENV.items():
+        assert f"{name}={value}" in content, f"{path} must set {name}"

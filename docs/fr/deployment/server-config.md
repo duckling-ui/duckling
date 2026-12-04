@@ -13,6 +13,8 @@ Référence complète (anglais) : [Server Configuration](../../deployment/server
 | `DUCKLING_LOG_FORMAT` | `text` ou `json` |
 | `DUCKLING_ENGINE_KIND` | `local`, `rq` ou `ray` |
 | `DUCKLING_RQ_REDIS_URL` | URL Redis pour le mode RQ |
+| `DUCKLING_GUNICORN_WORKERS` | Processus worker Gunicorn dans l'image Docker (défaut `1` avec le moteur local, `4` avec `rq`/`ray`). Toujours `1` avec le moteur local, qui garde les tâches en mémoire |
+| `DUCKLING_GUNICORN_THREADS` | Threads par worker (défaut `8` avec le moteur local, `2` avec `rq`/`ray`) |
 | `DUCKLING_RATELIMIT_ENABLED` | Limitation du débit par client activée/désactivée (défaut `true` ; voir [Sécurité](security.md#limitation-du-debit)) |
 | `DUCKLING_RATELIMIT_DEFAULT` | Limite pour la plupart des points de terminaison `/api` (défaut `600 per minute`) |
 | `DUCKLING_RATELIMIT_CONVERT` | Limite pour les points de terminaison qui lancent des conversions (défaut `30 per minute`) |
