@@ -59,7 +59,7 @@ def test_auto_renderer_selects_pymupdf_on_font_risk_full_page():
     assert requested == "auto"
     # If PyMuPDF is installed in the test env, expect pymupdf; else pdfium with warning.
     try:
-        import fitz  # noqa: F401
+        import pymupdf as fitz  # noqa: F401
         assert family == RENDERER_FAMILY_PYMUPDF
         assert any("MuPDF" in w for w in warnings)
     except ImportError:
@@ -137,7 +137,7 @@ def test_get_converter_sets_force_backend_text():
 
 
 def test_prerender_writes_image_pdf(tmp_path: Path):
-    fitz = pytest.importorskip("fitz")
+    fitz = pytest.importorskip("pymupdf")
     from services.pdf_renderer import prerender_pdf_with_mupdf
 
     src = tmp_path / "hello.pdf"

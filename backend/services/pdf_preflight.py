@@ -91,7 +91,7 @@ def inspect_pdf_fonts(path: Path) -> PdfPreflightReport:
     """Inspect fonts and native text; flag non-embedded custom encodings."""
     report = PdfPreflightReport(path=str(path))
     try:
-        import fitz  # PyMuPDF
+        import pymupdf as fitz
     except ImportError:
         report.error = "PyMuPDF not installed; skipped font preflight"
         report.warnings.append(
@@ -161,7 +161,7 @@ def inspect_pdf_fonts(path: Path) -> PdfPreflightReport:
 def extract_native_text_sample(path: Path, max_pages: int = 5) -> str:
     """Extract native PDF text via PyMuPDF (or empty string if unavailable)."""
     try:
-        import fitz
+        import pymupdf as fitz
     except ImportError:
         return ""
     try:

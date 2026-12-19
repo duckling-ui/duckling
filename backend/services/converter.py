@@ -30,12 +30,18 @@ import base64
 import io
 import copy
 import queue
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Dict, Any, Callable, List
 from enum import Enum
 
-from docling.document_converter import DocumentConverter, PdfFormatOption, ImageFormatOption
+from docling.document_converter import (
+    DocumentConverter,
+    PdfFormatOption,
+    ImageFormatOption,
+    AudioFormatOption,
+    VideoFormatOption,
+)
 from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import (
     PdfPipelineOptions,
@@ -537,33 +543,70 @@ class ConverterService:
             logger.info("Requested pipeline kind=%s; attempting dynamic Docling pipeline support", pipeline_kind)
         if pipeline_kind == "vlm":
             vlm_pipeline_cls = getattr(pipeline_options_module, "VlmPipelineOptions", None)
-            vlm_format_cls = getattr(pipeline_options_module, "VlmFormatOption", None)
-            if vlm_pipeline_cls and vlm_format_cls:
+            vlm_convert_cls = getattr(pipeline_options_module, "VlmConvertOptions", None)
+            if vlm_pipeline_cls and vlm_convert_cls:
+                try:
+                    from docling.pipeline.vlm_pipeline import VlmPipeline
+                except ImportError:
+                    logger.warning("Docling VLM dependencies missing; falling back to standard pipeline")
+                    vlm_pipeline_cls = None
+
+            if vlm_pipeline_cls and vlm_convert_cls:
                 vlm_preset = pipeline_settings.get("vlm_preset")
                 vlm_custom = pipeline_settings.get("vlm_custom_config")
+
+                # Resolve preset name (Docling 2.155+ uses granite_docling_v2_500m as default)
+                preset_name = vlm_preset if vlm_preset and vlm_preset != "default" else "granite_docling_v2_500m"
+
                 if vlm_custom and SERVER_CONFIG.get("allow_custom_vlm_config", False):
                     try:
                         vlm_pipeline_options = vlm_pipeline_cls(**vlm_custom)
                     except Exception:
-                        logger.exception("Invalid vlm_custom_config; falling back to preset/default")
-                        vlm_pipeline_options = vlm_pipeline_cls.from_preset(vlm_preset or "default")
+                        logger.exception("Invalid vlm_custom_config; falling back to preset")
+                        vlm_options = vlm_convert_cls.from_preset(preset_name)
+                        vlm_pipeline_options = vlm_pipeline_cls(vlm_options=vlm_options)
                 else:
-                    vlm_pipeline_options = vlm_pipeline_cls.from_preset(vlm_preset or "default")
-                format_options[InputFormat.PDF] = vlm_format_cls(pipeline_options=vlm_pipeline_options)
-                format_options[InputFormat.IMAGE] = vlm_format_cls(pipeline_options=vlm_pipeline_options)
+                    vlm_options = vlm_convert_cls.from_preset(preset_name)
+                    vlm_pipeline_options = vlm_pipeline_cls(vlm_options=vlm_options)
+
+                format_options[InputFormat.PDF] = PdfFormatOption(
+                    pipeline_cls=VlmPipeline,
+                    pipeline_options=vlm_pipeline_options,
+                    backend=resolved_backend.backend_cls,
+                )
+                format_options[InputFormat.IMAGE] = ImageFormatOption(
+                    pipeline_cls=VlmPipeline,
+                    pipeline_options=vlm_pipeline_options,
+                )
             else:
-                logger.warning("Docling VLM classes unavailable; falling back to standard pipeline")
+                if not vlm_pipeline_cls:
+                    logger.warning("Docling VLM classes or dependencies unavailable; falling back to standard pipeline")
         elif pipeline_kind == "asr":
             asr_pipeline_cls = getattr(pipeline_options_module, "AsrPipelineOptions", None)
-            asr_format_cls = getattr(pipeline_options_module, "AsrFormatOption", None)
-            if asr_pipeline_cls and asr_format_cls:
+            if asr_pipeline_cls:
+                try:
+                    from docling.pipeline.asr_pipeline import AsrPipeline
+                except ImportError:
+                    logger.warning("Docling ASR dependencies missing; falling back to standard pipeline")
+                    asr_pipeline_cls = None
+
+            if asr_pipeline_cls:
                 asr_pipeline_options = asr_pipeline_cls()
-                for maybe_fmt in ("AUDIO", "VIDEO"):
-                    input_format = getattr(InputFormat, maybe_fmt, None)
-                    if input_format is not None:
-                        format_options[input_format] = asr_format_cls(pipeline_options=asr_pipeline_options)
+                # Configure ASR options if needed (e.g. model, language)
+                
+                audio_opt = AudioFormatOption(
+                    pipeline_cls=AsrPipeline,
+                    pipeline_options=asr_pipeline_options,
+                )
+                video_opt = VideoFormatOption(
+                    pipeline_cls=AsrPipeline,
+                    pipeline_options=asr_pipeline_options,
+                )
+                format_options[InputFormat.AUDIO] = audio_opt
+                format_options[InputFormat.VIDEO] = video_opt
             else:
-                logger.warning("Docling ASR classes unavailable; falling back to standard pipeline")
+                if not asr_pipeline_cls:
+                    logger.warning("Docling ASR classes or dependencies unavailable; falling back to standard pipeline")
 
         if not format_options:
             # pdf_backend is a PdfFormatOption.backend class, not a PdfPipelineOptions field
@@ -693,7 +736,7 @@ class ConverterService:
         """
         artifact_path = Path(path_value)
         try:
-            return str(artifact_path.relative_to(output_base_path))
+            return Path(artifact_path.relative_to(output_base_path)).as_posix()
         except ValueError:
             return artifact_path.name
 

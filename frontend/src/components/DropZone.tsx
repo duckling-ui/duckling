@@ -31,7 +31,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useDropzone, FileRejection, ErrorCode } from "react-dropzone";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { DROPZONE_ACCEPT } from "../utils/supportedUploadFormats";
 import { filterSupportedFiles, MAX_UPLOAD_BYTES } from "../utils/fileFilter";
@@ -269,11 +269,10 @@ export default function DropZone({
             aria-controls="dropzone-panel-files"
             tabIndex={inputMode === "file" ? 0 : -1}
             onClick={() => setInputMode("file")}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-              inputMode === "file"
+            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${inputMode === "file"
                 ? "bg-primary-500 text-ink"
                 : "text-dark-300 hover:text-dark-100"
-            }`}
+              }`}
             disabled={isUploading}
           >
             <span className="flex items-center gap-2">
@@ -302,11 +301,10 @@ export default function DropZone({
             aria-controls="dropzone-panel-urls"
             tabIndex={inputMode === "url" ? 0 : -1}
             onClick={() => setInputMode("url")}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-              inputMode === "url"
+            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${inputMode === "url"
                 ? "bg-primary-500 text-ink"
                 : "text-dark-300 hover:text-dark-100"
-            }`}
+              }`}
             disabled={isUploading}
           >
             <span className="flex items-center gap-2">
@@ -368,10 +366,9 @@ export default function DropZone({
             className={`
               relative overflow-hidden rounded-2xl border-2 border-dashed p-4 sm:p-8
               transition-all duration-300 cursor-pointer
-              ${
-                isDragActive
-                  ? "border-primary-500 bg-primary-500/10"
-                  : "border-dark-600 hover:border-dark-500"
+              ${isDragActive
+                ? "border-primary-500 bg-primary-500/10"
+                : "border-dark-600 hover:border-dark-500"
               }
               ${isDragAccept ? "border-primary-400 bg-primary-500/15" : ""}
               ${isDragReject ? "border-red-500 bg-red-500/10" : ""}

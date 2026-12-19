@@ -22,13 +22,13 @@
  * SOFTWARE.
  */
 
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 
 // Initialize i18n for components that use useTranslation()
 import '../i18n';
 
-// JSDOM doesn't implement scrollTo, but framer-motion may call it.
+// JSDOM doesn't implement scrollTo, but motion may call it.
 Object.defineProperty(window, 'scrollTo', {
   writable: true,
   value: vi.fn(),

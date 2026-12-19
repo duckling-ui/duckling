@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { useRef, useId } from "react";
 import { useAllSettings } from "../hooks/useSettings";
 import { useTranslation } from "react-i18next";
@@ -133,24 +133,13 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                         const status = ocr.backendsStatus.find(
                           (s) => s.id === b.id
                         );
-                        let statusLabel = "";
-                        if (status?.available) {
-                          statusLabel = t(
-                            "settings.ocr.backendStatus.availableSuffix"
-                          );
-                        } else if (status?.requires_system_install) {
-                          statusLabel = t(
-                            "settings.ocr.backendStatus.needsSystemInstallSuffix"
-                          );
-                        } else if (status?.installed) {
-                          statusLabel = t(
-                            "settings.ocr.backendStatus.notConfiguredSuffix"
-                          );
-                        } else {
-                          statusLabel = t(
-                            "settings.ocr.backendStatus.notInstalledSuffix"
-                          );
-                        }
+                        const statusLabel = status?.available
+                          ? t("settings.ocr.backendStatus.availableSuffix")
+                          : status?.requires_system_install
+                            ? t("settings.ocr.backendStatus.needsSystemInstallSuffix")
+                            : status?.installed
+                              ? t("settings.ocr.backendStatus.notConfiguredSuffix")
+                              : t("settings.ocr.backendStatus.notInstalledSuffix");
                         return {
                           value: b.id,
                           label: `${b.name}${statusLabel}`,
@@ -393,7 +382,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                     description={t("settings.ocr.forceFullPage.description")}
                     checked={Boolean(
                       ocr.ocr?.force_full_page_ocr ||
-                        ocr.ocr?.mode === "full_page"
+                      ocr.ocr?.mode === "full_page"
                     )}
                     onChange={(force_full_page_ocr) =>
                       ocr.updateOcr({
@@ -558,6 +547,8 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                     options={[
                       { value: "default", label: "default" },
                       { value: "granite_docling", label: "granite_docling" },
+                      { value: "granite_docling_v2_500m", label: "granite_docling_v2_500m" },
+                      { value: "granite_docling_v2_2b", label: "granite_docling_v2_2b" },
                     ]}
                     onChange={(vlm_preset) => pipeline?.updatePipeline?.({ vlm_preset })}
                     disabled={pipeline?.isUpdating || pipeline?.pipeline?.kind !== "vlm"}
@@ -829,15 +820,15 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   />
                   {(enrichment.enrichment?.picture_description ||
                     enrichment.enrichment?.formula_enrichment) && (
-                    <div
-                      className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg"
-                      data-testid="settings-enrichment-warning"
-                    >
-                      <p className="text-xs text-yellow-400">
-                        {t("settings.enrichment.warning")}
-                      </p>
-                    </div>
-                  )}
+                      <div
+                        className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg"
+                        data-testid="settings-enrichment-warning"
+                      >
+                        <p className="text-xs text-yellow-400">
+                          {t("settings.enrichment.warning")}
+                        </p>
+                      </div>
+                    )}
 
                   {/* Model Pre-Download Section */}
                   {enrichment.models && enrichment.models.length > 0 && (
@@ -852,9 +843,8 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                         {enrichment.models.map((model) => (
                           <div
                             key={model.id}
-                            className={`p-3 bg-dark-800 rounded-lg ${
-                              model.error ? "border border-yellow-500/30" : ""
-                            }`}
+                            className={`p-3 bg-dark-800 rounded-lg ${model.error ? "border border-yellow-500/30" : ""
+                              }`}
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex-1 min-w-0">
@@ -933,18 +923,16 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                                   <div className="flex items-center gap-2 mb-1">
                                     <div className="flex-1 h-1.5 bg-dark-700 rounded-full overflow-hidden">
                                       <div
-                                        className={`h-full transition-all duration-300 ${
-                                          enrichment.downloadProgress[model.id]
+                                        className={`h-full transition-all duration-300 ${enrichment.downloadProgress[model.id]
                                             .status === "error"
                                             ? "bg-red-500"
                                             : "bg-primary-500"
-                                        }`}
+                                          }`}
                                         style={{
-                                          width: `${
-                                            enrichment.downloadProgress[
+                                          width: `${enrichment.downloadProgress[
                                               model.id
                                             ].progress
-                                          }%`,
+                                            }%`,
                                         }}
                                       />
                                     </div>
@@ -957,12 +945,11 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                                     </span>
                                   </div>
                                   <p
-                                    className={`text-xs ${
-                                      enrichment.downloadProgress[model.id]
+                                    className={`text-xs ${enrichment.downloadProgress[model.id]
                                         .status === "error"
                                         ? "text-red-400"
                                         : "text-dark-400"
-                                    }`}
+                                      }`}
                                   >
                                     {
                                       enrichment.downloadProgress[model.id]
@@ -1178,9 +1165,8 @@ function ToggleSetting({
         `}
       >
         <motion.div
-          className={`absolute top-[3px] w-4 h-4 rounded-full shadow-sm ${
-            checked ? "bg-ink" : "bg-dark-300"
-          }`}
+          className={`absolute top-[3px] w-4 h-4 rounded-full shadow-sm ${checked ? "bg-ink" : "bg-dark-300"
+            }`}
           aria-hidden="true"
           animate={{ left: checked ? "23px" : "3px" }}
           transition={

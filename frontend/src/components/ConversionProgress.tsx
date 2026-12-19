@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 interface ConversionProgressProps {
@@ -200,12 +200,11 @@ function StatusStep({ label, isComplete, isActive }: StatusStepProps) {
       <div
         className={`
           w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300
-          ${
-            isComplete
-              ? "bg-primary-500"
-              : isActive
-                ? "bg-primary-500/30 ring-2 ring-primary-500/50"
-                : "bg-dark-700"
+          ${isComplete
+            ? "bg-primary-500"
+            : isActive
+              ? "bg-primary-500/30 ring-2 ring-primary-500/50"
+              : "bg-dark-700"
           }
         `}
         aria-hidden="true"
@@ -238,12 +237,11 @@ function StatusStep({ label, isComplete, isActive }: StatusStepProps) {
       <span
         className={`
           text-sm transition-colors duration-300
-          ${
-            isComplete
-              ? "text-dark-200"
-              : isActive
-                ? "text-primary-400"
-                : "text-dark-500"
+          ${isComplete
+            ? "text-dark-200"
+            : isActive
+              ? "text-primary-400"
+              : "text-dark-500"
           }
         `}
       >

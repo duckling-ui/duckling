@@ -23,7 +23,7 @@
  */
 
 import { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { ScrollableRegion } from "./ScrollableRegion";
 import {
@@ -427,19 +427,17 @@ export default function ExportOptions({
             onClick={() => setActiveTab(tab.id)}
             className={`
               px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap transition-colors
-              ${
-                activeTab === tab.id
-                  ? "bg-primary-500 text-ink"
-                  : "bg-dark-800 text-dark-300 hover:bg-dark-700"
+              ${activeTab === tab.id
+                ? "bg-primary-500 text-ink"
+                : "bg-dark-800 text-dark-300 hover:bg-dark-700"
               }
             `}
           >
             {tab.label}
             {tab.count !== undefined && tab.count > 0 && (
               <span
-                className={`ml-2 px-1.5 py-0.5 rounded text-xs ${
-                  activeTab === tab.id ? "bg-white/30" : "bg-dark-700"
-                }`}
+                className={`ml-2 px-1.5 py-0.5 rounded text-xs ${activeTab === tab.id ? "bg-white/30" : "bg-dark-700"
+                  }`}
               >
                 {tab.count}
               </span>
@@ -472,10 +470,9 @@ export default function ExportOptions({
                       onClick={() => setSelectedFormat(format)}
                       className={`
                         w-full p-4 rounded-xl text-left transition-all duration-200
-                        ${
-                          selectedFormat === format
-                            ? "bg-primary-500/20 border-2 border-primary-500/50"
-                            : "bg-dark-800/50 border-2 border-transparent hover:bg-dark-700/50"
+                        ${selectedFormat === format
+                          ? "bg-primary-500/20 border-2 border-primary-500/50"
+                          : "bg-dark-800/50 border-2 border-transparent hover:bg-dark-700/50"
                         }
                       `}
                       whileHover={{ scale: 1.01 }}
@@ -485,10 +482,9 @@ export default function ExportOptions({
                         <div
                           className={`
                             w-10 h-10 rounded-lg flex items-center justify-center font-mono font-bold text-sm
-                            ${
-                              selectedFormat === format
-                                ? "bg-primary-500 text-ink"
-                                : "bg-dark-700 text-dark-300"
+                            ${selectedFormat === format
+                              ? "bg-primary-500 text-ink"
+                              : "bg-dark-700 text-dark-300"
                             }
                           `}
                         >
@@ -897,21 +893,19 @@ export default function ExportOptions({
                 >
                   <button
                     onClick={() => setPreviewMode("rendered")}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                      previewMode === "rendered"
+                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${previewMode === "rendered"
                         ? "bg-primary-500 text-ink"
                         : "text-dark-400 hover:text-dark-200"
-                    }`}
+                      }`}
                   >
                     {t("export.rendered")}
                   </button>
                   <button
                     onClick={() => setPreviewMode("raw")}
-                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                      previewMode === "raw"
+                    className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${previewMode === "raw"
                         ? "bg-primary-500 text-ink"
                         : "text-dark-400 hover:text-dark-200"
-                    }`}
+                      }`}
                   >
                     {t("export.raw")}
                   </button>
@@ -954,27 +948,27 @@ export default function ExportOptions({
                         title={t("export.htmlPreviewIframeTitle")}
                       />
                     ) : /* Rendered Markdown view */
-                    selectedFormat === "markdown" &&
-                      previewMode === "rendered" ? (
-                      <div
-                        className="prose prose-invert prose-sm max-w-none
+                      selectedFormat === "markdown" &&
+                        previewMode === "rendered" ? (
+                        <div
+                          className="prose prose-invert prose-sm max-w-none
                           prose-headings:text-dark-100 prose-p:text-dark-300
                           prose-a:text-primary-400 prose-a:underline prose-a:underline-offset-2 prose-strong:text-dark-200
                           prose-code:text-primary-300 prose-code:bg-dark-800 prose-code:px-1 prose-code:rounded
                           prose-pre:bg-dark-900 prose-pre:border prose-pre:border-dark-700"
-                        dangerouslySetInnerHTML={{
-                          __html: renderMarkdown(currentPreviewContent),
-                        }}
-                      />
-                    ) : /* JSON formatted view */
-                    selectedFormat === "json" ? (
-                      <JsonPreviewContent content={currentPreviewContent} />
-                    ) : (
-                      /* Raw view for all other formats */
-                      <pre className="text-sm text-dark-300 font-mono whitespace-pre-wrap break-words">
-                        {currentPreviewContent}
-                      </pre>
-                    )}
+                          dangerouslySetInnerHTML={{
+                            __html: renderMarkdown(currentPreviewContent),
+                          }}
+                        />
+                      ) : /* JSON formatted view */
+                        selectedFormat === "json" ? (
+                          <JsonPreviewContent content={currentPreviewContent} />
+                        ) : (
+                          /* Raw view for all other formats */
+                          <pre className="text-sm text-dark-300 font-mono whitespace-pre-wrap break-words">
+                            {currentPreviewContent}
+                          </pre>
+                        )}
                   </ScrollableRegion>
                 ) : (
                   <div className="bg-dark-950 rounded-xl p-8 text-center">
