@@ -23,7 +23,7 @@
  */
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { useSlideOver } from "../hooks/useSlideOver";
 import "./DocsPanel.css";
@@ -42,9 +42,8 @@ interface DocsPanelProps {
 // Chevron icon component
 const ChevronIcon = ({ isExpanded }: { isExpanded: boolean }) => (
   <svg
-    className={`w-4 h-4 transition-transform duration-200 ${
-      isExpanded ? "rotate-90" : ""
-    }`}
+    className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? "rotate-90" : ""
+      }`}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -75,10 +74,10 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
   const docsLocale = i18n.language?.toLowerCase().startsWith("es")
     ? "es"
     : i18n.language?.toLowerCase().startsWith("fr")
-    ? "fr"
-    : i18n.language?.toLowerCase().startsWith("de")
-    ? "de"
-    : "en";
+      ? "fr"
+      : i18n.language?.toLowerCase().startsWith("de")
+        ? "de"
+        : "en";
 
   // Group docs by category
   const groupedDocs = useMemo(() => {
@@ -126,8 +125,6 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
   }, [docs, expandedSections, t]);
 
   const fetchDocs = useCallback(() => {
-    setLoading(true);
-    setError(null);
     fetch(`/api/docs?lang=${docsLocale}`)
       .then((res) => res.json())
       .then((data) => {
@@ -153,7 +150,11 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
 
   useEffect(() => {
     if (isOpen) {
-      fetchDocs();
+      queueMicrotask(() => {
+        setLoading(true);
+        setError(null);
+        fetchDocs();
+      });
     }
   }, [isOpen, fetchDocs]);
 
@@ -478,11 +479,10 @@ export default function DocsPanel({ isOpen, onClose }: DocsPanelProps) {
                                 <button
                                   key={doc.id}
                                   onClick={() => handleDocSelect(doc)}
-                                  className={`w-full text-left px-2 py-1.5 rounded text-sm transition-colors ${
-                                    selectedDoc === doc.id
+                                  className={`w-full text-left px-2 py-1.5 rounded text-sm transition-colors ${selectedDoc === doc.id
                                       ? "bg-primary-500/20 text-primary-400"
                                       : "text-dark-400 hover:bg-dark-800 hover:text-dark-200"
-                                  }`}
+                                    }`}
                                 >
                                   {doc.name}
                                 </button>

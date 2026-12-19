@@ -24,7 +24,7 @@
 
 import { useState, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useConversion } from "./hooks/useConversion";
 import DropZone from "./components/DropZone";
 import ConversionProgress from "./components/ConversionProgress";
@@ -485,9 +485,9 @@ export default function App() {
                     message={
                       state === "uploading"
                         ? statusMessage ||
-                          (isUploadingMultipleFiles
-                            ? t("conversion.uploadingMultiple")
-                            : t("conversion.uploadingSingle"))
+                        (isUploadingMultipleFiles
+                          ? t("conversion.uploadingMultiple")
+                          : t("conversion.uploadingSingle"))
                         : statusMessage
                     }
                     filename={currentJob?.filename}
@@ -700,23 +700,21 @@ function BatchProgress({
         {jobs.map((job, index) => (
           <div
             key={index}
-            className={`p-3 rounded-lg ${
-              job.status === "completed"
+            className={`p-3 rounded-lg ${job.status === "completed"
                 ? "bg-green-500/10"
                 : job.status === "failed" || job.status === "rejected"
                   ? "bg-red-500/10"
                   : "bg-dark-800/50"
-            }`}
+              }`}
           >
             <div className="flex items-center gap-3">
               <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                  job.status === "completed"
+                className={`w-6 h-6 rounded-full flex items-center justify-center ${job.status === "completed"
                     ? "bg-green-500"
                     : job.status === "failed" || job.status === "rejected"
                       ? "bg-red-500"
                       : "bg-dark-600"
-                }`}
+                  }`}
               >
                 {job.status === "completed" ? (
                   <svg
@@ -869,21 +867,19 @@ function BatchResults({
                   job.status === "completed" && handleSelect(index)
                 }
                 disabled={job.status !== "completed"}
-                className={`w-full p-3 rounded-lg text-left transition-colors ${
-                  job.status === "completed"
+                className={`w-full p-3 rounded-lg text-left transition-colors ${job.status === "completed"
                     ? selectedIndex === index
                       ? "bg-primary-500/20 border border-primary-500/50"
                       : "bg-dark-800/50 hover:bg-dark-700/50"
                     : "bg-dark-800/30 opacity-50 cursor-not-allowed"
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                      job.status === "completed"
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center ${job.status === "completed"
                         ? "bg-green-500/20 text-green-400"
                         : "bg-red-500/20 text-red-400"
-                    }`}
+                      }`}
                   >
                     {job.status === "completed" ? (
                       <svg

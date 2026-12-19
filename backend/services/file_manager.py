@@ -28,7 +28,7 @@ import shutil
 from pathlib import Path
 from typing import Optional, Tuple, List
 from werkzeug.utils import secure_filename
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from config import UPLOAD_FOLDER, OUTPUT_FOLDER, CONTENT_STORE, Config
 from werkzeug.exceptions import NotFound
@@ -275,14 +275,14 @@ class FileManager:
         Returns:
             Tuple of (uploads_deleted, outputs_deleted)
         """
-        cutoff = datetime.now() - timedelta(hours=max_age_hours)
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
         uploads_deleted = 0
         outputs_deleted = 0
 
         # Clean uploads
         for file_path in self.upload_folder.iterdir():
             if file_path.is_file():
-                mtime = datetime.fromtimestamp(file_path.stat().st_mtime)
+                mtime = datetime.fromtimestamp(file_path.stat().st_mtime, timezone.utc)
                 if mtime < cutoff:
                     try:
                         file_path.unlink()
@@ -298,7 +298,7 @@ class FileManager:
             if dir_path.is_symlink() or dir_path.is_dir():
                 try:
                     # lstat: age of the job's own entry, not of shared content it links to
-                    mtime = datetime.fromtimestamp(dir_path.lstat().st_mtime)
+                    mtime = datetime.fromtimestamp(dir_path.lstat().st_mtime, timezone.utc)
                     if mtime < cutoff and self._remove_output_entry(dir_path):
                         outputs_deleted += 1
                 except Exception:
@@ -317,8 +317,8 @@ class FileManager:
         return {
             "filename": path.name,
             "size": stat.st_size,
-            "created": datetime.fromtimestamp(stat.st_ctime).isoformat(),
-            "modified": datetime.fromtimestamp(stat.st_mtime).isoformat(),
+            "created": datetime.fromtimestamp(stat.st_ctime, timezone.utc).isoformat(),
+            "modified": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(),
             "extension": path.suffix.lower()
         }
 

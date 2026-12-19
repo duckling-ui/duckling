@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 def pymupdf_available() -> bool:
     try:
-        import fitz  # noqa: F401
+        import pymupdf as fitz  # noqa: F401
         return True
     except ImportError:
         return False
@@ -118,7 +118,7 @@ def prerender_pdf_with_mupdf(
     OCR/VLM then see MuPDF glyphs instead of PDFium's incomplete raster for
     fragile non-embedded custom-encoded fonts.
     """
-    import fitz
+    import pymupdf as fitz
 
     source = Path(source)
     destination = Path(destination)

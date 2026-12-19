@@ -23,7 +23,7 @@
  */
 
 import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useSlideOver } from "../hooks/useSlideOver";
 import { ScrollableRegion } from "./ScrollableRegion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -203,33 +203,33 @@ export default function HistoryPanel({
                   (statsQuery.data.queue_depth != null &&
                     statsQuery.data.queue_depth > 0) ||
                   onOpenStats) && (
-                  <div className="flex flex-wrap items-center gap-4 text-sm text-dark-400">
-                    {statsQuery.data.conversions.avg_processing_seconds != null && (
-                      <span>
-                        {t("historyPanel.avgProcessingTime")}:{" "}
-                        {formatDuration(
-                          statsQuery.data.conversions.avg_processing_seconds
-                        )}
-                      </span>
-                    )}
-                    {statsQuery.data.queue_depth != null &&
-                      statsQuery.data.queue_depth > 0 && (
+                    <div className="flex flex-wrap items-center gap-4 text-sm text-dark-400">
+                      {statsQuery.data.conversions.avg_processing_seconds != null && (
                         <span>
-                          {t("historyPanel.queueDepth")}:{" "}
-                          {statsQuery.data.queue_depth}
+                          {t("historyPanel.avgProcessingTime")}:{" "}
+                          {formatDuration(
+                            statsQuery.data.conversions.avg_processing_seconds
+                          )}
                         </span>
                       )}
-                    {onOpenStats && (
-                      <button
-                        type="button"
-                        onClick={onOpenStats}
-                        className="text-primary-400 hover:text-primary-300 transition-colors underline"
-                      >
-                        {t("historyPanel.viewFullStats")}
-                      </button>
-                    )}
-                  </div>
-                )}
+                      {statsQuery.data.queue_depth != null &&
+                        statsQuery.data.queue_depth > 0 && (
+                          <span>
+                            {t("historyPanel.queueDepth")}:{" "}
+                            {statsQuery.data.queue_depth}
+                          </span>
+                        )}
+                      {onOpenStats && (
+                        <button
+                          type="button"
+                          onClick={onOpenStats}
+                          className="text-primary-400 hover:text-primary-300 transition-colors underline"
+                        >
+                          {t("historyPanel.viewFullStats")}
+                        </button>
+                      )}
+                    </div>
+                  )}
               </div>
             )}
 
@@ -349,9 +349,8 @@ function StatCard({ label, value, color }: StatCardProps) {
   return (
     <div className="bg-dark-800/50 rounded-lg p-3 text-center">
       <p
-        className={`text-xl font-bold ${
-          color ? colorClasses[color] : "text-dark-200"
-        }`}
+        className={`text-xl font-bold ${color ? colorClasses[color] : "text-dark-200"
+          }`}
       >
         {value}
       </p>
@@ -409,9 +408,8 @@ function HistoryItem({
       <div className="flex items-start gap-3">
         {/* Status indicator */}
         <div
-          className={`w-2 h-2 mt-2 rounded-full ${
-            statusColors[entry.status] || "bg-dark-500"
-          }`}
+          className={`w-2 h-2 mt-2 rounded-full ${statusColors[entry.status] || "bg-dark-500"
+            }`}
           aria-hidden="true"
         />
 

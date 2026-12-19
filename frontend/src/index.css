@@ -22,9 +22,8 @@
  * SOFTWARE.
  */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.js";
 
 /*
  * Theme colours as "R G B" triplets (consumed by tailwind.config.js).
@@ -143,7 +142,8 @@ body {
 }
 
 /* Code blocks */
-pre, code {
+pre,
+code {
   @apply font-mono;
 }
 
@@ -155,6 +155,7 @@ pre, code {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -180,6 +181,7 @@ pre, code {
       opacity: 0;
       transform: translateY(10px);
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
@@ -202,12 +204,10 @@ pre, code {
 
 /* Progress bar animation */
 .progress-bar {
-  background: linear-gradient(
-    90deg,
-    #14b8a6 0%,
-    #2dd4bf 50%,
-    #14b8a6 100%
-  );
+  background: linear-gradient(90deg,
+      #14b8a6 0%,
+      #2dd4bf 50%,
+      #14b8a6 100%);
   background-size: 200% 100%;
   animation: shimmer 2s ease-in-out infinite;
 }
@@ -216,6 +216,7 @@ pre, code {
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }

@@ -23,7 +23,7 @@
  */
 
 import { useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useSlideOver } from "../hooks/useSlideOver";
 import { ScrollableRegion } from "./ScrollableRegion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -91,9 +91,8 @@ function StatCard({ label, value, color, tooltip }: StatCardProps) {
   return (
     <div className="bg-dark-800/50 rounded-lg p-3 text-center">
       <p
-        className={`text-xl font-bold ${
-          color ? colorClasses[color] : "text-dark-200"
-        }`}
+        className={`text-xl font-bold ${color ? colorClasses[color] : "text-dark-200"
+          }`}
       >
         {value}
       </p>
@@ -267,458 +266,458 @@ export default function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
               aria-label={t("statsPanel.scrollRegion")}
               className="flex-1 min-h-0 overflow-y-auto"
             >
-            {statsQuery.isLoading ? (
-              <div className="p-12 flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
-              </div>
-            ) : statsQuery.error ? (
-              <div className="p-6">
-                <p className="text-red-400">
-                  {t("statsPanel.error") || "Failed to load statistics"}
-                </p>
-              </div>
-            ) : statsQuery.data ? (
-              <div className="p-6 space-y-8">
-                {/* Overview */}
-                <section>
-                  <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4">
-                    {t("statsPanel.overview")}
-                  </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <StatCard
-                      label={t("historyPanel.total")}
-                      value={statsQuery.data.conversions.total}
-                    />
-                    <StatCard
-                      label={t("historyPanel.success")}
-                      value={statsQuery.data.conversions.completed}
-                      color="primary"
-                    />
-                    <StatCard
-                      label={t("historyPanel.failed")}
-                      value={statsQuery.data.conversions.failed}
-                      color="red"
-                    />
-                    <StatCard
-                      label={t("statsPanel.successRate")}
-                      value={`${statsQuery.data.conversions.success_rate}%`}
-                      tooltip={t("statsPanel.tooltipSuccessRate")}
-                    />
-                    {statsQuery.data.conversions.avg_processing_seconds != null && (
-                      <StatCard
-                        label={t("historyPanel.avgProcessingTime")}
-                        value={formatDuration(
-                          statsQuery.data.conversions.avg_processing_seconds
-                        )}
-                        tooltip={t("statsPanel.tooltipAvgProcessingTime")}
-                      />
-                    )}
-                    {statsQuery.data.conversions.avg_pages_per_second != null && (
-                      <StatCard
-                        label={t("statsPanel.avgPagesPerSec")}
-                        value={statsQuery.data.conversions.avg_pages_per_second.toFixed(2)}
-                        tooltip={t("statsPanel.tooltipAvgPagesPerSec")}
-                      />
-                    )}
-                    {statsQuery.data.conversions.avg_pages_per_second_per_cpu != null && (
-                      <StatCard
-                        label={t("statsPanel.avgPagesPerSecPerCpu")}
-                        value={statsQuery.data.conversions.avg_pages_per_second_per_cpu.toFixed(2)}
-                        tooltip={t("statsPanel.tooltipAvgPagesPerSecPerCpu")}
-                      />
-                    )}
-                    {statsQuery.data.queue_depth != null && (
-                      <StatCard
-                        label={t("historyPanel.queueDepth")}
-                        value={statsQuery.data.queue_depth}
-                        tooltip={t("statsPanel.tooltipQueueDepth")}
-                      />
-                    )}
-                  </div>
-                </section>
-
-                {/* System */}
-                {statsQuery.data.conversions.system &&
-                  (statsQuery.data.conversions.system.cpu_count != null ||
-                    statsQuery.data.conversions.system.hardware_type ||
-                    statsQuery.data.conversions.system.cpu_usage_current != null) && (
-                    <section>
-                      <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4">
-                        {t("statsPanel.system")}
-                      </h3>
-                      <div className="grid grid-cols-2 gap-4">
-                        {statsQuery.data.conversions.system.hardware_type && (
-                          <div className="bg-dark-800/50 rounded-lg p-4">
-                            <p className="text-sm text-dark-500 flex items-center gap-1">
-                              {t("statsPanel.hardwareType")}
-                              <InfoTooltip text={t("statsPanel.tooltipHardwareType")} />
-                            </p>
-                            <p className="text-lg font-bold text-dark-200 capitalize">
-                              {statsQuery.data.conversions.system.hardware_type}
-                            </p>
-                          </div>
-                        )}
-                        {statsQuery.data.conversions.system.cpu_count != null && (
-                          <div className="bg-dark-800/50 rounded-lg p-4">
-                            <p className="text-sm text-dark-500 flex items-center gap-1">
-                              {t("statsPanel.cpuCount")}
-                              <InfoTooltip text={t("statsPanel.tooltipCpuCount")} />
-                            </p>
-                            <p className="text-lg font-bold text-dark-200">
-                              {statsQuery.data.conversions.system.cpu_count}
-                            </p>
-                          </div>
-                        )}
-                        {statsQuery.data.conversions.system.cpu_usage_current != null && (
-                          <div className="bg-dark-800/50 rounded-lg p-4">
-                            <p className="text-sm text-dark-500 flex items-center gap-1">
-                              {t("statsPanel.currentCpuUsage")}
-                              <InfoTooltip text={t("statsPanel.tooltipCurrentCpuUsage")} />
-                            </p>
-                            <p className="text-lg font-bold text-dark-200">
-                              {statsQuery.data.conversions.system.cpu_usage_current.toFixed(1)}%
-                            </p>
-                          </div>
-                        )}
-                        {statsQuery.data.conversions.system.gpu_name && (
-                          <div className="col-span-2 bg-dark-800/50 rounded-lg p-4">
-                            <p className="text-sm text-dark-500 flex items-center gap-1">
-                              {t("statsPanel.gpuInfo")}
-                              <InfoTooltip text={t("statsPanel.tooltipGpuInfo")} />
-                            </p>
-                            <p className="text-lg font-bold text-dark-200">
-                              {statsQuery.data.conversions.system.gpu_name}
-                              {statsQuery.data.conversions.system.gpu_memory_mb != null &&
-                                ` (${statsQuery.data.conversions.system.gpu_memory_mb} MB)`}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  )}
-
-                {/* Conversion time distribution */}
-                {statsQuery.data.conversions.conversion_time_distribution && (
+              {statsQuery.isLoading ? (
+                <div className="p-12 flex items-center justify-center">
+                  <div className="w-8 h-8 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : statsQuery.error ? (
+                <div className="p-6">
+                  <p className="text-red-400">
+                    {t("statsPanel.error") || "Failed to load statistics"}
+                  </p>
+                </div>
+              ) : statsQuery.data ? (
+                <div className="p-6 space-y-8">
+                  {/* Overview */}
                   <section>
-                    <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                      {t("statsPanel.conversionTimeDistribution")}
-                      <InfoTooltip text={t("statsPanel.tooltipConversionTimeDistribution")} />
+                    <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4">
+                      {t("statsPanel.overview")}
                     </h3>
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                       <StatCard
-                        label={t("statsPanel.conversionTimeP50")}
-                        value={formatDuration(
-                          statsQuery.data.conversions.conversion_time_distribution.p50
-                        )}
-                        tooltip={t("statsPanel.tooltipConversionTimeP50")}
+                        label={t("historyPanel.total")}
+                        value={statsQuery.data.conversions.total}
                       />
                       <StatCard
-                        label={t("statsPanel.conversionTimeP95")}
-                        value={formatDuration(
-                          statsQuery.data.conversions.conversion_time_distribution.p95
-                        )}
-                        tooltip={t("statsPanel.tooltipConversionTimeP95")}
+                        label={t("historyPanel.success")}
+                        value={statsQuery.data.conversions.completed}
+                        color="primary"
                       />
                       <StatCard
-                        label={t("statsPanel.conversionTimeP99")}
-                        value={formatDuration(
-                          statsQuery.data.conversions.conversion_time_distribution.p99
-                        )}
-                        tooltip={t("statsPanel.tooltipConversionTimeP99")}
+                        label={t("historyPanel.failed")}
+                        value={statsQuery.data.conversions.failed}
+                        color="red"
                       />
+                      <StatCard
+                        label={t("statsPanel.successRate")}
+                        value={`${statsQuery.data.conversions.success_rate}%`}
+                        tooltip={t("statsPanel.tooltipSuccessRate")}
+                      />
+                      {statsQuery.data.conversions.avg_processing_seconds != null && (
+                        <StatCard
+                          label={t("historyPanel.avgProcessingTime")}
+                          value={formatDuration(
+                            statsQuery.data.conversions.avg_processing_seconds
+                          )}
+                          tooltip={t("statsPanel.tooltipAvgProcessingTime")}
+                        />
+                      )}
+                      {statsQuery.data.conversions.avg_pages_per_second != null && (
+                        <StatCard
+                          label={t("statsPanel.avgPagesPerSec")}
+                          value={statsQuery.data.conversions.avg_pages_per_second.toFixed(2)}
+                          tooltip={t("statsPanel.tooltipAvgPagesPerSec")}
+                        />
+                      )}
+                      {statsQuery.data.conversions.avg_pages_per_second_per_cpu != null && (
+                        <StatCard
+                          label={t("statsPanel.avgPagesPerSecPerCpu")}
+                          value={statsQuery.data.conversions.avg_pages_per_second_per_cpu.toFixed(2)}
+                          tooltip={t("statsPanel.tooltipAvgPagesPerSecPerCpu")}
+                        />
+                      )}
+                      {statsQuery.data.queue_depth != null && (
+                        <StatCard
+                          label={t("historyPanel.queueDepth")}
+                          value={statsQuery.data.queue_depth}
+                          tooltip={t("statsPanel.tooltipQueueDepth")}
+                        />
+                      )}
                     </div>
                   </section>
-                )}
 
-                {/* Pages/sec over time chart */}
-                {statsQuery.data.conversions.pages_per_second_over_time &&
-                  statsQuery.data.conversions.pages_per_second_over_time.length > 0 && (
-                    <section>
-                      <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                        {t("statsPanel.pagesPerSecOverTime")}
-                        <InfoTooltip text={t("statsPanel.tooltipPagesPerSecOverTime")} />
-                      </h3>
-                      <div className="h-48 themed-chart">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <LineChart
-                            data={statsQuery.data.conversions.pages_per_second_over_time.map(
-                              (p) => ({
-                                ...p,
-                                time: p.created_at
-                                  ? new Date(p.created_at).toLocaleTimeString()
-                                  : p.job_id.slice(0, 8),
-                              })
-                            )}
-                            margin={{ top: 5, right: 5, left: 0, bottom: 5 }}
-                          >
-                            <CartesianGrid strokeDasharray="3 3" className="stroke-dark-700" />
-                            <XAxis
-                              dataKey="time"
-                              tick={{ fontSize: 10 }}
-                            />
-                            <YAxis
-                              tick={{ fontSize: 10 }}
-                            />
-                            <Tooltip
-                              contentStyle={{
-                                backgroundColor: "rgb(var(--dark-800))",
-                                border: "1px solid rgb(var(--dark-600))",
-                                color: "rgb(var(--dark-100))",
-                                borderRadius: "0.5rem",
-                              }}
-                              labelStyle={{ color: "rgb(var(--dark-300))" }}
-                              formatter={(value: number | undefined) => [value != null ? value.toFixed(2) : "—", "pages/sec"]}
-                            />
-                            <Line
-                              type="monotone"
-                              dataKey="pages_per_sec"
-                              stroke="#6366f1"
-                              strokeWidth={2}
-                              dot={{ fill: "#6366f1", r: 3 }}
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      </div>
-                    </section>
-                  )}
-
-                {/* Performance by hardware */}
-                {statsQuery.data.conversions.by_hardware &&
-                  Object.keys(statsQuery.data.conversions.by_hardware).length > 0 && (
-                    <section>
-                      <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                        {t("statsPanel.performanceByHardware")}
-                        <InfoTooltip text={t("statsPanel.tooltipPerformanceByHardware")} />
-                      </h3>
-                      <div className="space-y-3">
-                        {Object.entries(
-                          statsQuery.data.conversions.by_hardware
-                        ).map(([hw, data]) => (
-                          <div
-                            key={hw}
-                            className="bg-dark-800/50 rounded-lg p-4"
-                          >
-                            <p className="text-sm font-medium text-dark-300 capitalize mb-2">
-                              {hw}
-                            </p>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                              <span className="text-dark-500">
-                                {data.count} conversions
-                              </span>
-                              {data.avg_pages_per_second != null && (
-                                <span>
-                                  {data.avg_pages_per_second.toFixed(2)} pages/s
-                                </span>
-                              )}
-                              {data.avg_processing_seconds != null && (
-                                <span>
-                                  {formatDuration(data.avg_processing_seconds)}{" "}
-                                  avg
-                                </span>
-                              )}
-                              {data.conversion_time_p50 != null && (
-                                <span className="inline-flex items-center gap-1">
-                                  p50: {formatDuration(data.conversion_time_p50)}
-                                  <InfoTooltip text={t("statsPanel.tooltipP50")} className="ml-0.5" />
-                                </span>
-                              )}
+                  {/* System */}
+                  {statsQuery.data.conversions.system &&
+                    (statsQuery.data.conversions.system.cpu_count != null ||
+                      statsQuery.data.conversions.system.hardware_type ||
+                      statsQuery.data.conversions.system.cpu_usage_current != null) && (
+                      <section>
+                        <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4">
+                          {t("statsPanel.system")}
+                        </h3>
+                        <div className="grid grid-cols-2 gap-4">
+                          {statsQuery.data.conversions.system.hardware_type && (
+                            <div className="bg-dark-800/50 rounded-lg p-4">
+                              <p className="text-sm text-dark-500 flex items-center gap-1">
+                                {t("statsPanel.hardwareType")}
+                                <InfoTooltip text={t("statsPanel.tooltipHardwareType")} />
+                              </p>
+                              <p className="text-lg font-bold text-dark-200 capitalize">
+                                {statsQuery.data.conversions.system.hardware_type}
+                              </p>
                             </div>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  )}
+                          )}
+                          {statsQuery.data.conversions.system.cpu_count != null && (
+                            <div className="bg-dark-800/50 rounded-lg p-4">
+                              <p className="text-sm text-dark-500 flex items-center gap-1">
+                                {t("statsPanel.cpuCount")}
+                                <InfoTooltip text={t("statsPanel.tooltipCpuCount")} />
+                              </p>
+                              <p className="text-lg font-bold text-dark-200">
+                                {statsQuery.data.conversions.system.cpu_count}
+                              </p>
+                            </div>
+                          )}
+                          {statsQuery.data.conversions.system.cpu_usage_current != null && (
+                            <div className="bg-dark-800/50 rounded-lg p-4">
+                              <p className="text-sm text-dark-500 flex items-center gap-1">
+                                {t("statsPanel.currentCpuUsage")}
+                                <InfoTooltip text={t("statsPanel.tooltipCurrentCpuUsage")} />
+                              </p>
+                              <p className="text-lg font-bold text-dark-200">
+                                {statsQuery.data.conversions.system.cpu_usage_current.toFixed(1)}%
+                              </p>
+                            </div>
+                          )}
+                          {statsQuery.data.conversions.system.gpu_name && (
+                            <div className="col-span-2 bg-dark-800/50 rounded-lg p-4">
+                              <p className="text-sm text-dark-500 flex items-center gap-1">
+                                {t("statsPanel.gpuInfo")}
+                                <InfoTooltip text={t("statsPanel.tooltipGpuInfo")} />
+                              </p>
+                              <p className="text-lg font-bold text-dark-200">
+                                {statsQuery.data.conversions.system.gpu_name}
+                                {statsQuery.data.conversions.system.gpu_memory_mb != null &&
+                                  ` (${statsQuery.data.conversions.system.gpu_memory_mb} MB)`}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </section>
+                    )}
 
-                {/* Performance by OCR backend */}
-                {statsQuery.data.conversions.by_ocr_backend &&
-                  Object.keys(statsQuery.data.conversions.by_ocr_backend)
-                    .length > 0 && (
+                  {/* Conversion time distribution */}
+                  {statsQuery.data.conversions.conversion_time_distribution && (
                     <section>
                       <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                        {t("statsPanel.performanceByOcrBackend")}
-                        <InfoTooltip text={t("statsPanel.tooltipPerformanceByOcrBackend")} />
+                        {t("statsPanel.conversionTimeDistribution")}
+                        <InfoTooltip text={t("statsPanel.tooltipConversionTimeDistribution")} />
                       </h3>
-                      <div className="space-y-3">
-                        {Object.entries(
-                          statsQuery.data.conversions.by_ocr_backend
-                        ).map(([backend, data]) => (
-                          <div
-                            key={backend}
-                            className="bg-dark-800/50 rounded-lg p-4"
-                          >
-                            <p className="text-sm font-medium text-dark-300 mb-2">
-                              {backend}
-                            </p>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                              <span className="text-dark-500">
-                                {data.count} conversions
-                              </span>
-                              {data.avg_pages_per_second != null && (
-                                <span>
-                                  {data.avg_pages_per_second.toFixed(2)} pages/s
-                                </span>
-                              )}
-                              {data.avg_processing_seconds != null && (
-                                <span>
-                                  {formatDuration(data.avg_processing_seconds)}{" "}
-                                  avg
-                                </span>
-                              )}
-                              {data.conversion_time_p50 != null && (
-                                <span className="inline-flex items-center gap-1">
-                                  p50: {formatDuration(data.conversion_time_p50)}
-                                  <InfoTooltip text={t("statsPanel.tooltipP50")} className="ml-0.5" />
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        ))}
+                      <div className="grid grid-cols-3 gap-4">
+                        <StatCard
+                          label={t("statsPanel.conversionTimeP50")}
+                          value={formatDuration(
+                            statsQuery.data.conversions.conversion_time_distribution.p50
+                          )}
+                          tooltip={t("statsPanel.tooltipConversionTimeP50")}
+                        />
+                        <StatCard
+                          label={t("statsPanel.conversionTimeP95")}
+                          value={formatDuration(
+                            statsQuery.data.conversions.conversion_time_distribution.p95
+                          )}
+                          tooltip={t("statsPanel.tooltipConversionTimeP95")}
+                        />
+                        <StatCard
+                          label={t("statsPanel.conversionTimeP99")}
+                          value={formatDuration(
+                            statsQuery.data.conversions.conversion_time_distribution.p99
+                          )}
+                          tooltip={t("statsPanel.tooltipConversionTimeP99")}
+                        />
                       </div>
                     </section>
                   )}
 
-                {/* Performance by image classifier */}
-                {statsQuery.data.conversions.by_images_classify &&
-                  Object.keys(statsQuery.data.conversions.by_images_classify)
-                    .length > 0 && (
-                    <section>
-                      <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                        {t("statsPanel.performanceByImageClassifier")}
-                        <InfoTooltip text={t("statsPanel.tooltipPerformanceByImageClassifier")} />
-                      </h3>
-                      <div className="space-y-3">
-                        {Object.entries(
-                          statsQuery.data.conversions.by_images_classify
-                        ).map(([enabled, data]) => (
-                          <div
-                            key={enabled}
-                            className="bg-dark-800/50 rounded-lg p-4"
-                          >
-                            <p className="text-sm font-medium text-dark-300 mb-2">
-                              {enabled === "true"
-                                ? t("statsPanel.imageClassifierOn")
-                                : t("statsPanel.imageClassifierOff")}
-                            </p>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                              <span className="text-dark-500">
-                                {data.count} conversions
-                              </span>
-                              {data.avg_pages_per_second != null && (
-                                <span>
-                                  {data.avg_pages_per_second.toFixed(2)} pages/s
-                                </span>
+                  {/* Pages/sec over time chart */}
+                  {statsQuery.data.conversions.pages_per_second_over_time &&
+                    statsQuery.data.conversions.pages_per_second_over_time.length > 0 && (
+                      <section>
+                        <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                          {t("statsPanel.pagesPerSecOverTime")}
+                          <InfoTooltip text={t("statsPanel.tooltipPagesPerSecOverTime")} />
+                        </h3>
+                        <div className="h-48 themed-chart">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <LineChart
+                              data={statsQuery.data.conversions.pages_per_second_over_time.map(
+                                (p) => ({
+                                  ...p,
+                                  time: p.created_at
+                                    ? new Date(p.created_at).toLocaleTimeString()
+                                    : p.job_id.slice(0, 8),
+                                })
                               )}
-                              {data.avg_processing_seconds != null && (
-                                <span>
-                                  {formatDuration(data.avg_processing_seconds)}{" "}
-                                  avg
+                              margin={{ top: 5, right: 5, left: 0, bottom: 5 }}
+                            >
+                              <CartesianGrid strokeDasharray="3 3" className="stroke-dark-700" />
+                              <XAxis
+                                dataKey="time"
+                                tick={{ fontSize: 10 }}
+                              />
+                              <YAxis
+                                tick={{ fontSize: 10 }}
+                              />
+                              <Tooltip
+                                contentStyle={{
+                                  backgroundColor: "rgb(var(--dark-800))",
+                                  border: "1px solid rgb(var(--dark-600))",
+                                  color: "rgb(var(--dark-100))",
+                                  borderRadius: "0.5rem",
+                                }}
+                                labelStyle={{ color: "rgb(var(--dark-300))" }}
+                                formatter={(value) => [typeof value === "number" ? value.toFixed(2) : (value != null ? String(value) : "—"), "pages/sec"]}
+                              />
+                              <Line
+                                type="monotone"
+                                dataKey="pages_per_sec"
+                                stroke="#6366f1"
+                                strokeWidth={2}
+                                dot={{ fill: "#6366f1", r: 3 }}
+                              />
+                            </LineChart>
+                          </ResponsiveContainer>
+                        </div>
+                      </section>
+                    )}
+
+                  {/* Performance by hardware */}
+                  {statsQuery.data.conversions.by_hardware &&
+                    Object.keys(statsQuery.data.conversions.by_hardware).length > 0 && (
+                      <section>
+                        <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                          {t("statsPanel.performanceByHardware")}
+                          <InfoTooltip text={t("statsPanel.tooltipPerformanceByHardware")} />
+                        </h3>
+                        <div className="space-y-3">
+                          {Object.entries(
+                            statsQuery.data.conversions.by_hardware
+                          ).map(([hw, data]) => (
+                            <div
+                              key={hw}
+                              className="bg-dark-800/50 rounded-lg p-4"
+                            >
+                              <p className="text-sm font-medium text-dark-300 capitalize mb-2">
+                                {hw}
+                              </p>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                                <span className="text-dark-500">
+                                  {data.count} conversions
                                 </span>
-                              )}
-                              {data.conversion_time_p50 != null && (
-                                <span className="inline-flex items-center gap-1">
-                                  p50: {formatDuration(data.conversion_time_p50)}
-                                  <InfoTooltip text={t("statsPanel.tooltipP50")} className="ml-0.5" />
-                                </span>
-                              )}
+                                {data.avg_pages_per_second != null && (
+                                  <span>
+                                    {data.avg_pages_per_second.toFixed(2)} pages/s
+                                  </span>
+                                )}
+                                {data.avg_processing_seconds != null && (
+                                  <span>
+                                    {formatDuration(data.avg_processing_seconds)}{" "}
+                                    avg
+                                  </span>
+                                )}
+                                {data.conversion_time_p50 != null && (
+                                  <span className="inline-flex items-center gap-1">
+                                    p50: {formatDuration(data.conversion_time_p50)}
+                                    <InfoTooltip text={t("statsPanel.tooltipP50")} className="ml-0.5" />
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                  {/* Performance by OCR backend */}
+                  {statsQuery.data.conversions.by_ocr_backend &&
+                    Object.keys(statsQuery.data.conversions.by_ocr_backend)
+                      .length > 0 && (
+                      <section>
+                        <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                          {t("statsPanel.performanceByOcrBackend")}
+                          <InfoTooltip text={t("statsPanel.tooltipPerformanceByOcrBackend")} />
+                        </h3>
+                        <div className="space-y-3">
+                          {Object.entries(
+                            statsQuery.data.conversions.by_ocr_backend
+                          ).map(([backend, data]) => (
+                            <div
+                              key={backend}
+                              className="bg-dark-800/50 rounded-lg p-4"
+                            >
+                              <p className="text-sm font-medium text-dark-300 mb-2">
+                                {backend}
+                              </p>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                                <span className="text-dark-500">
+                                  {data.count} conversions
+                                </span>
+                                {data.avg_pages_per_second != null && (
+                                  <span>
+                                    {data.avg_pages_per_second.toFixed(2)} pages/s
+                                  </span>
+                                )}
+                                {data.avg_processing_seconds != null && (
+                                  <span>
+                                    {formatDuration(data.avg_processing_seconds)}{" "}
+                                    avg
+                                  </span>
+                                )}
+                                {data.conversion_time_p50 != null && (
+                                  <span className="inline-flex items-center gap-1">
+                                    p50: {formatDuration(data.conversion_time_p50)}
+                                    <InfoTooltip text={t("statsPanel.tooltipP50")} className="ml-0.5" />
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                  {/* Performance by image classifier */}
+                  {statsQuery.data.conversions.by_images_classify &&
+                    Object.keys(statsQuery.data.conversions.by_images_classify)
+                      .length > 0 && (
+                      <section>
+                        <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                          {t("statsPanel.performanceByImageClassifier")}
+                          <InfoTooltip text={t("statsPanel.tooltipPerformanceByImageClassifier")} />
+                        </h3>
+                        <div className="space-y-3">
+                          {Object.entries(
+                            statsQuery.data.conversions.by_images_classify
+                          ).map(([enabled, data]) => (
+                            <div
+                              key={enabled}
+                              className="bg-dark-800/50 rounded-lg p-4"
+                            >
+                              <p className="text-sm font-medium text-dark-300 mb-2">
+                                {enabled === "true"
+                                  ? t("statsPanel.imageClassifierOn")
+                                  : t("statsPanel.imageClassifierOff")}
+                              </p>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                                <span className="text-dark-500">
+                                  {data.count} conversions
+                                </span>
+                                {data.avg_pages_per_second != null && (
+                                  <span>
+                                    {data.avg_pages_per_second.toFixed(2)} pages/s
+                                  </span>
+                                )}
+                                {data.avg_processing_seconds != null && (
+                                  <span>
+                                    {formatDuration(data.avg_processing_seconds)}{" "}
+                                    avg
+                                  </span>
+                                )}
+                                {data.conversion_time_p50 != null && (
+                                  <span className="inline-flex items-center gap-1">
+                                    p50: {formatDuration(data.conversion_time_p50)}
+                                    <InfoTooltip text={t("statsPanel.tooltipP50")} className="ml-0.5" />
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                  {/* Storage */}
+                  <section>
+                    <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4">
+                      {t("statsPanel.storage")}
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-dark-800/50 rounded-lg p-4">
+                        <p className="text-sm text-dark-500">
+                          {t("statsPanel.uploads")}
+                        </p>
+                        <p className="text-lg font-bold text-dark-200">
+                          {statsQuery.data.storage.uploads.count} files (
+                          {statsQuery.data.storage.uploads.size_mb} MB)
+                        </p>
                       </div>
-                    </section>
-                  )}
-
-                {/* Storage */}
-                <section>
-                  <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-4">
-                    {t("statsPanel.storage")}
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-dark-800/50 rounded-lg p-4">
-                      <p className="text-sm text-dark-500">
-                        {t("statsPanel.uploads")}
-                      </p>
-                      <p className="text-lg font-bold text-dark-200">
-                        {statsQuery.data.storage.uploads.count} files (
-                        {statsQuery.data.storage.uploads.size_mb} MB)
-                      </p>
+                      <div className="bg-dark-800/50 rounded-lg p-4">
+                        <p className="text-sm text-dark-500">
+                          {t("statsPanel.outputs")}
+                        </p>
+                        <p className="text-lg font-bold text-dark-200">
+                          {statsQuery.data.storage.outputs.count} outputs (
+                          {statsQuery.data.storage.outputs.size_mb} MB)
+                        </p>
+                      </div>
+                      <div className="col-span-2 bg-dark-800/50 rounded-lg p-4">
+                        <p className="text-sm text-dark-500">
+                          {t("statsPanel.totalStorage")}
+                        </p>
+                        <p className="text-lg font-bold text-dark-200">
+                          {statsQuery.data.storage.total_size_mb} MB
+                        </p>
+                      </div>
                     </div>
-                    <div className="bg-dark-800/50 rounded-lg p-4">
-                      <p className="text-sm text-dark-500">
-                        {t("statsPanel.outputs")}
-                      </p>
-                      <p className="text-lg font-bold text-dark-200">
-                        {statsQuery.data.storage.outputs.count} outputs (
-                        {statsQuery.data.storage.outputs.size_mb} MB)
-                      </p>
-                    </div>
-                    <div className="col-span-2 bg-dark-800/50 rounded-lg p-4">
-                      <p className="text-sm text-dark-500">
-                        {t("statsPanel.totalStorage")}
-                      </p>
-                      <p className="text-lg font-bold text-dark-200">
-                        {statsQuery.data.storage.total_size_mb} MB
-                      </p>
-                    </div>
-                  </div>
-                </section>
+                  </section>
 
-                {/* Breakdowns */}
-                <BreakdownSection
-                  title={t("statsPanel.inputFormats")}
-                  data={statsQuery.data.conversions.format_breakdown}
-                  emptyMessage={t("statsPanel.noData")}
-                />
-
-                <BreakdownSection
-                  title={t("statsPanel.ocrBackends")}
-                  data={statsQuery.data.conversions.ocr_backend_breakdown}
-                  emptyMessage={t("statsPanel.noData")}
-                />
-
-                <BreakdownSection
-                  title={t("statsPanel.outputFormats")}
-                  data={statsQuery.data.conversions.output_format_breakdown}
-                  emptyMessage={t("statsPanel.noData")}
-                />
-
-                <BreakdownSection
-                  title={t("statsPanel.performanceDevices")}
-                  data={
-                    statsQuery.data.conversions.performance_device_breakdown
-                  }
-                  emptyMessage={t("statsPanel.noData")}
-                />
-
-                <BreakdownSection
-                  title={t("statsPanel.sourceTypes")}
-                  data={statsQuery.data.conversions.source_type_breakdown}
-                  emptyMessage={t("statsPanel.noData")}
-                />
-
-                {statsQuery.data.conversions.failed > 0 && (
+                  {/* Breakdowns */}
                   <BreakdownSection
-                    title={t("statsPanel.errors")}
+                    title={t("statsPanel.inputFormats")}
+                    data={statsQuery.data.conversions.format_breakdown}
+                    emptyMessage={t("statsPanel.noData")}
+                  />
+
+                  <BreakdownSection
+                    title={t("statsPanel.ocrBackends")}
+                    data={statsQuery.data.conversions.ocr_backend_breakdown}
+                    emptyMessage={t("statsPanel.noData")}
+                  />
+
+                  <BreakdownSection
+                    title={t("statsPanel.outputFormats")}
+                    data={statsQuery.data.conversions.output_format_breakdown}
+                    emptyMessage={t("statsPanel.noData")}
+                  />
+
+                  <BreakdownSection
+                    title={t("statsPanel.performanceDevices")}
                     data={
-                      statsQuery.data.conversions.error_category_breakdown
+                      statsQuery.data.conversions.performance_device_breakdown
                     }
                     emptyMessage={t("statsPanel.noData")}
                   />
-                )}
 
-                {/* Chunking */}
-                {statsQuery.data.conversions.chunking_enabled_count != null && (
-                  <section>
-                    <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-3">
-                      {t("statsPanel.chunkingEnabled")}
-                    </h3>
-                    <p className="text-dark-200">
-                      {statsQuery.data.conversions.chunking_enabled_count}{" "}
-                      {t("statsPanel.conversionsWithChunking")}
-                    </p>
-                  </section>
-                )}
-              </div>
-            ) : null}
+                  <BreakdownSection
+                    title={t("statsPanel.sourceTypes")}
+                    data={statsQuery.data.conversions.source_type_breakdown}
+                    emptyMessage={t("statsPanel.noData")}
+                  />
+
+                  {statsQuery.data.conversions.failed > 0 && (
+                    <BreakdownSection
+                      title={t("statsPanel.errors")}
+                      data={
+                        statsQuery.data.conversions.error_category_breakdown
+                      }
+                      emptyMessage={t("statsPanel.noData")}
+                    />
+                  )}
+
+                  {/* Chunking */}
+                  {statsQuery.data.conversions.chunking_enabled_count != null && (
+                    <section>
+                      <h3 className="text-sm font-semibold text-dark-400 uppercase tracking-wider mb-3">
+                        {t("statsPanel.chunkingEnabled")}
+                      </h3>
+                      <p className="text-dark-200">
+                        {statsQuery.data.conversions.chunking_enabled_count}{" "}
+                        {t("statsPanel.conversionsWithChunking")}
+                      </p>
+                    </section>
+                  )}
+                </div>
+              ) : null}
             </ScrollableRegion>
           </motion.div>
         </>

@@ -256,6 +256,20 @@ export function useConversion(options: UseConversionOptions = {}) {
     },
   });
 
+  const stopPolling = useCallback(() => {
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+  }, []);
+
+  const stopBatchPolling = useCallback(() => {
+    if (batchPollRef.current) {
+      clearInterval(batchPollRef.current);
+      batchPollRef.current = null;
+    }
+  }, []);
+
   // Status polling for single job
   const pollStatus = useCallback(async (jobId: string) => {
     try {
@@ -279,7 +293,7 @@ export function useConversion(options: UseConversionOptions = {}) {
       // Continue polling even if one request fails
       console.error('Status poll error:', err);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- stopPolling is intentionally excluded to avoid infinite re-renders
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stopPolling is intentionally excluded to avoid infinite re-renders
   }, [onComplete, onError]);
 
   // Batch polling
@@ -361,7 +375,7 @@ export function useConversion(options: UseConversionOptions = {}) {
     }
 
     return updatedJobs;
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- stopBatchPolling is intentionally excluded to avoid infinite re-renders
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stopBatchPolling is intentionally excluded to avoid infinite re-renders
   }, []);
 
   const startPolling = useCallback(
@@ -376,13 +390,6 @@ export function useConversion(options: UseConversionOptions = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- stopPolling is intentionally excluded to avoid infinite re-renders
     [pollStatus, pollInterval]
   );
-
-  const stopPolling = useCallback(() => {
-    if (pollIntervalRef.current) {
-      clearInterval(pollIntervalRef.current);
-      pollIntervalRef.current = null;
-    }
-  }, []);
 
   const startBatchPolling = useCallback(
     (initialJobs: BatchJobStatus[]) => {
@@ -399,13 +406,6 @@ export function useConversion(options: UseConversionOptions = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- stopBatchPolling is intentionally excluded to avoid infinite re-renders
     [pollBatchStatus, pollInterval]
   );
-
-  const stopBatchPolling = useCallback(() => {
-    if (batchPollRef.current) {
-      clearInterval(batchPollRef.current);
-      batchPollRef.current = null;
-    }
-  }, []);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -603,8 +603,8 @@ export function useConversion(options: UseConversionOptions = {}) {
       onComplete?.(result);
     } catch (err: unknown) {
       const errorMsg = (err as { response?: { data?: { message?: string }; message?: string }; message?: string })?.response?.data?.message ||
-                      (err as { message?: string })?.message ||
-                      'Failed to load document';
+        (err as { message?: string })?.message ||
+        'Failed to load document';
       setError(errorMsg);
       setState('error');
       onError?.(errorMsg);

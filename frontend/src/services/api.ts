@@ -129,9 +129,9 @@ export const uploadAndConvertBatch = async (
     if (axios.isAxiosError(err) && err.response?.status === 400) {
       const data = err.response.data as { error?: string } | undefined;
       const msg = data?.error ?? 'No supported files to convert';
-      throw new Error(msg);
+      throw new Error(msg, { cause: err });
     }
-    throw err;
+    throw err instanceof Error ? err : new Error(String(err), { cause: err });
   }
 };
 

@@ -155,7 +155,7 @@ export async function installApiMocks(page: Page): Promise<void> {
     if (pathname === '/api/settings/pipeline' && method === 'GET') {
       return json(route, {
         pipeline: baseSettings.pipeline,
-        options: { kind: ['standard', 'vlm', 'asr'], vlm_presets: ['default'], allow_custom_vlm_config: false },
+        options: { kind: ['standard', 'vlm', 'asr'], vlm_presets: ['default', 'granite_docling', 'granite_docling_v2_500m', 'granite_docling_v2_2b'], allow_custom_vlm_config: false },
       });
     }
     if (pathname === '/api/settings/pdf' && method === 'GET') {
